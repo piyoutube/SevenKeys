@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>NEON BEAT 7K</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
 <style>
-@font-face{font-family:'DFSoGei';src:url(/_blob/277dfb7667462fc5ae57d661c1024fa0) format('opentype');font-weight:100 900;font-display:block}
+@font-face{font-family:'DFSoGei';src:url('DFSOGEI%20STD%20W7.OTF') format('opentype'),url(/_blob/277dfb7667462fc5ae57d661c1024fa0) format('opentype');font-weight:100 900;font-display:block}
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;height:100vh;overflow:hidden;background:#05050c;color:#fff;font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;user-select:none}
@@ -133,6 +134,12 @@ button.primary:active{transform:scale(.98)}
 </div>
 
 <script>
+const FB_URL='https://beat-7k-63f4c-default-rtdb.firebaseio.com/';
+const fbDB={
+  collection(name){return{onSnapshot(cb,err){let last='';const poll=()=>fetch(FB_URL+name+'.json').then(r=>r.json()).then(o=>{const t=JSON.stringify(o);if(t===last)return;last=t;cb({docs:Object.entries(o||{}).map(([id,d])=>({exists:true,id,data:()=>d}))})}).catch(()=>{if(err)err()});poll();setInterval(poll,5000)}}},
+  doc(path){return{set:d=>fetch(FB_URL+path+'.json',{method:'PUT',body:JSON.stringify(d)}),delete:()=>fetch(FB_URL+path+'.json',{method:'DELETE'})}}
+};
+if(!window.claude)window.claude={use:async()=>fbDB};
 const $=id=>document.getElementById(id);
 const W=1200,H=675,LW=84,LX0=(W-7*LW)/2,JY=H-70,PPS=JY/1.2,LEAD=2,LEN=192;
 const WIN={P:.02,R:.04,W:.06,D:.09,K:.12,L:.13,O:.13};
@@ -218,7 +225,8 @@ async function publishChart(){
     const db=window.claude&&await window.claude.use('db');
     if(!db){st.textContent='配信機能を利用できません';return}
     const s=SONGS[selS],d=DIFFS[selD];
-    await db.doc(`charts/${s.seed||hash(s.t+'|'+s.a)}-${selD}`).set({title:s.t,artist:s.a,bpm:s.bpm,c:s.c,diff:d.n,level:d.lv,by:cur,at:Date.now(),st:4,base:chartFor(selS,selD).base,n:chartFor(selS,selD).flat});
+    let aud=s.aud||null;if(s.mp3b64&&!s.audUp){try{await db.doc('audio/'+hash(s.t+'|'+s.a)).set({d:s.mp3b64});aud=hash(s.t+'|'+s.a);s.audUp=1;s.aud=aud}catch(ae){}}
+    await db.doc(`charts/${s.seed||hash(s.t+'|'+s.a)}-${selD}`).set({title:s.t,artist:s.a,bpm:s.bpm,c:s.c,diff:d.n,level:d.lv,by:cur,at:Date.now(),st:4,aud:aud,base:chartFor(selS,selD).base,n:chartFor(selS,selD).flat});
     st.textContent='公開しました: '+s.t+' ['+d.n+']';
   }catch(e){st.textContent='公開に失敗しました（権限を確認してください）'}
 }
@@ -399,6 +407,21 @@ function addRow(s,i){
   r.onclick=()=>{if(selS===i)startGame();else{selS=i;renderSel()}};
   $('list').appendChild(r);
 }
+function toI16(f){const o=new Int16Array(f.length);for(let i=0;i<f.length;i++){const v=Math.max(-1,Math.min(1,f[i]));o[i]=v<0?v*32768:v*32767}return o}
+function encodeMp3(ab){
+  const ch=ab.numberOfChannels>1?2:1,enc=new lamejs.Mp3Encoder(ch,ab.sampleRate,128),L=toI16(ab.getChannelData(0)),R=ch>1?toI16(ab.getChannelData(1)):null,out=[],B=1152;
+  for(let i=0;i<L.length;i+=B){const m=ch>1?enc.encodeBuffer(L.subarray(i,i+B),R.subarray(i,i+B)):enc.encodeBuffer(L.subarray(i,i+B));if(m.length)out.push(m)}
+  const f=enc.flush();if(f.length)out.push(f);
+  return new Blob(out,{type:'audio/mpeg'});
+}
+function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(b)})}
+async function loadPubAudio(s){
+  try{
+    const o=await (await fetch(FB_URL+'audio/'+s.aud+'.json')).json();
+    const b=atob(o.d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+    ensureAC();s.buf=await ac.decodeAudioData(u.buffer);
+  }catch(e){s.aud=null}
+}
 async function importZip(f){
   if(!f)return;
   const st=$('hi');st.textContent='読込中…';
@@ -409,7 +432,7 @@ async function importZip(f){
     if(!tn)throw 0;
     const p=parseTJA(decodeTJA(await z.file(tn).async('uint8array')));
     const wn=names.find(n=>n.split('/').pop().toLowerCase()===p.wave.toLowerCase())||names.find(n=>/\.(ogg|mp3|wav|m4a)$/i.test(n));
-    const buf=await ac.decodeAudioData(await z.file(wn).async('arraybuffer'));
+    let buf=null;try{buf=await ac.decodeAudioData(await z.file(wn).async('arraybuffer'))}catch(ae){buf=null}
     const cs=p.courses.filter(c=>c.notes.length);
     const all=cs.flatMap(c=>c.notes.map(n=>n.t));
     const base=LEAD+Math.max(0,-Math.min(...all));
@@ -420,9 +443,10 @@ async function importZip(f){
     const jn=imgs.find(n=>/jacket|jk|cover/i.test(n))||imgs.find(n=>jbase(n)===jbase(tn))||imgs[0];
     const jacket=jn?URL.createObjectURL(await z.file(jn).async('blob')):null;
     const song={t:p.title||f.name.replace(/\.zip$/i,''),a:p.artist||'IMPORTED',bpm:p.bpm,c:'0,255,200',buf,base,ch,jacket};
+    if(buf){try{song.mp3b64=await blobB64(encodeMp3(buf))}catch(me){}}
     SONGS.splice(SONGS.length-1,0,song);rebuildList();
     selS=SONGS.length-2;selD=Math.max(0,ch.findIndex(x=>x));renderSel();
-    st.textContent='読込完了: '+song.t;
+    st.textContent='読込完了: '+song.t+(buf?'':'（音源を再生できないため合成音で再生します）');
   }catch(e){st.textContent='譜面を読み込めませんでした（TJA入りのzipか確認してください）'}
 }
 $('imp').onclick=()=>$('zipIn').click();
@@ -451,7 +475,7 @@ function fromDocs(snap){
     const di=DIFFS.findIndex(q=>q.n===v.diff);
     if(di<0)continue;
     const key=v.title+'|'+v.artist;
-    const s=map[key]||(map[key]={t:v.title,a:v.artist+' ／ 公開: '+v.by,bpm:v.bpm,c:v.c||'0,255,200',base:v.base,ch:[null,null,null,null,null],pub:true});
+    const s=map[key]||(map[key]={t:v.title,a:v.artist+' ／ 公開: '+v.by,bpm:v.bpm,c:v.c||'0,255,200',base:v.base,ch:[null,null,null,null,null],pub:true,aud:v.aud||null});
     const notes=[];const st=v.st||3;for(let i=0;i<v.n.length;i+=st)notes.push({t:v.n[i],lane:v.n[i+1],end:v.n[i+2]||0,lane2:st>3&&v.n[i+3]>=0?v.n[i+3]:undefined});
     s.ch[di]={lv:v.level,notes,id:d.id};
   }
@@ -469,6 +493,7 @@ async function subPub(){
 }
 function startGame(){
   if(SONGS[selS]&&SONGS[selS].set){show('settings');return}
+  if(SONGS[selS]&&SONGS[selS].aud&&!SONGS[selS].buf){loadPubAudio(SONGS[selS]).then(()=>startGame());return}
   if(!SONGS.length)return;
   ensureAC();
   const spb=60/SONGS[selS].bpm;
