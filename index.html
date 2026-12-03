@@ -475,7 +475,7 @@ function fromDocs(snap){
     const di=DIFFS.findIndex(q=>q.n===v.diff);
     if(di<0)continue;
     const key=v.title+'|'+v.artist;
-    const s=map[key]||(map[key]={t:v.title,a:v.artist+' ／ 公開: '+v.by,bpm:v.bpm,c:v.c||'0,255,200',base:v.base,ch:[null,null,null,null,null],pub:true,aud:v.aud||null});
+    const s=map[key]||(map[key]={t:v.title,a:v.artist||'',bpm:v.bpm,c:v.c||'0,255,200',base:v.base,ch:[null,null,null,null,null],pub:true,aud:v.aud||null});
     const notes=[];const st=v.st||3;for(let i=0;i<v.n.length;i+=st)notes.push({t:v.n[i],lane:v.n[i+1],end:v.n[i+2]||0,lane2:st>3&&v.n[i+3]>=0?v.n[i+3]:undefined});
     s.ch[di]={lv:v.level,notes,id:d.id};
   }
