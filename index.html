@@ -66,6 +66,7 @@ button.primary:active{transform:scale(.98)}
 #hud .hp{left:0;width:16%;height:9%;padding:6px 10px;font-weight:800;font-size:14px}
 #hud .hc{left:19%;width:62%;height:9%;padding:4px 8px;font-weight:700}
 #hud .ht{right:0;width:24%;height:17%;padding:6px 10px;background:#fff}
+#lyric{position:absolute;top:10%;left:0;right:0;text-align:center;font-family:'DFSoGei',sans-serif;font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 10px #000,0 0 4px #000;min-height:1.4em;pointer-events:none}
 #hud i{font-style:normal;font-family:'DFSoGei',sans-serif;margin:0 10px 0 3px;color:#c00}
 #hud #hT{font-family:'DFSoGei',sans-serif;display:block;font-size:20px;font-weight:900}
 #hud #hA{display:block;font-size:11px}
@@ -120,7 +121,8 @@ button.primary:active{transform:scale(.98)}
 
 <div id="settings" class="screen"><div class="panel"><div class="sub">設定</div><div class="srow">MUSIC VOLUME <input type="range" id="volR" min="0" max="100" value="70"> <span id="volV">70</span></div><div class="srow">OFFSET <input type="range" id="offR" min="-200" max="200" value="0"> <span id="offV">0ms</span></div><p class="hint">判定がずれる場合は調整してください。+にすると「早く」判定され、-にすると「遅く」判定されます。</p><button class="primary" id="setBack">戻る</button></div></div>
 <div id="game" class="screen">
-  <div id="stage"><canvas id="cv" width="1200" height="675"></canvas><div id="hud"><div class="hp" id="hp">PLAYER</div><div class="hc"><div><b>LUNATIC!</b><i id="hP">0</i><b>PERFECT</b><i id="hG">0</i><b>GOOD</b><i id="hO">0</i><b>OK</b><i id="hK">0</i><b>LATE</b><i id="hL">0</i><b>MISS</b><i id="hM">0</i></div><div><b>MAX COMBO</b><i id="hMax">0</i><b>SCORE</b><i id="hS">0000000</i></div></div><div class="ht"><small id="hTr">TRACK</small><b id="hT"></b><span id="hA"></span><em id="hD"></em></div></div></div>
+  <div id="stage"><canvas id="cv" width="1200" height="675"></canvas><div id="hud"><div id="lyric"></div>
+<div class="hp" id="hp">PLAYER</div><div class="hc"><div><b>LUNATIC!</b><i id="hP">0</i><b>PERFECT</b><i id="hG">0</i><b>GOOD</b><i id="hO">0</i><b>OK</b><i id="hK">0</i><b>LATE</b><i id="hL">0</i><b>MISS</b><i id="hM">0</i></div><div><b>MAX COMBO</b><i id="hMax">0</i><b>SCORE</b><i id="hS">0000000</i></div></div><div class="ht"><small id="hTr">TRACK</small><b id="hT"></b><span id="hA"></span><em id="hD"></em></div></div></div>
 </div>
 
 <div id="pause"><div class="panel"><div class="sub">PAUSE</div><button class="primary" id="pRes">再開</button><button class="primary" id="pRet">最初から</button><button class="primary" id="pQuit">選曲画面に戻る</button></div></div>
@@ -356,7 +358,7 @@ function decodeTJA(u8){
 function parseTJA(text){
   const g={bpm:120,off:0,title:'',wave:'',courses:[]};
   let c=null,inC=false,toks=[],ci=0,inBr=false,skip=false;
-  const meas=(c,toks,n)=>{n=n||1;const B=4*c.mlen,t0=c.t;let bpm=c.bpm,lf=0,el=0;for(const tk of toks){const f=tk.i/n;el+=(f-lf)*B*60/bpm;lf=f;if(tk.bpm)bpm=tk.bpm;else if(tk.d!==undefined)el+=tk.d;else if(tk.k>=1&&tk.k<=4)c.notes.push({t:t0+el,k:tk.k});else if(tk.k>=5&&tk.k<=7)c.open={t:t0+el};else if((tk.k===8||tk.k===9)&&c.open){c.notes.push({t:c.open.t,k:0,end:t0+el});c.open=null}}el+=(1-lf)*B*60/bpm;c.t=t0+el;c.bpm=bpm};
+  const meas=(c,toks,n)=>{n=n||1;const B=4*c.mlen,t0=c.t;let bpm=c.bpm,lf=0,el=0;for(const tk of toks){const f=tk.i/n;el+=(f-lf)*B*60/bpm;lf=f;if(tk.bpm)bpm=tk.bpm;else if(tk.d!==undefined)el+=tk.d;else if(tk.lyric!==undefined)(c.lyrics=c.lyrics||[]).push({t:t0+el,text:tk.lyric});else if(tk.k>=1&&tk.k<=4)c.notes.push({t:t0+el,k:tk.k});else if(tk.k>=5&&tk.k<=7)c.open={t:t0+el};else if((tk.k===8||tk.k===9)&&c.open){c.notes.push({t:c.open.t,k:0,end:t0+el});c.open=null}}el+=(1-lf)*B*60/bpm;c.t=t0+el;c.bpm=bpm};
   for(const raw of text.split(/\r?\n/)){
     const L=raw.replace(/\/\/.*$/,'').trim();
     if(!L)continue;
@@ -381,7 +383,7 @@ function parseTJA(text){
     if(inBr&&L==='#N'){skip=false;continue}
     if(inBr&&(L==='#E'||L==='#M')){skip=true;continue}
     if(skip)continue;
-    if(L[0]==='#'){const bm=L.match(/^#BPMCHANGE\s+([\d.]+)/i),mm=L.match(/^#MEASURE\s+(\d+)\/(\d+)/i);if(bm)toks.push({bpm:+bm[1],i:ci});if(mm)c.mlen=mm[1]/mm[2];const dl=L.match(/^#DELAY\s+([-\d.]+)/i);if(dl)toks.push({d:+dl[1],i:ci});continue}
+    if(L[0]==='#'){const bm=L.match(/^#BPMCHANGE\s+([\d.]+)/i),mm=L.match(/^#MEASURE\s+(\d+)\/(\d+)/i);if(bm)toks.push({bpm:+bm[1],i:ci});if(mm)c.mlen=mm[1]/mm[2];const dl=L.match(/^#DELAY\s+([-\d.]+)/i);if(dl)toks.push({d:+dl[1],i:ci});const ly=L.match(/^#LYRIC\s*(.*)$/i);if(ly)toks.push({lyric:ly[1],i:ci});continue}
     
     for(const ch of L){if(ch===','){meas(c,toks,ci);toks=[];ci=0}else if(ch>='0'&&ch<='9'){toks.push({k:+ch,i:ci});ci++}}
   }
@@ -437,7 +439,7 @@ async function importZip(f){
     const all=cs.flatMap(c=>c.notes.map(n=>n.t));
     const base=LEAD+Math.max(0,-Math.min(...all));
     const ch=[null,null,null,null,null];
-    for(const c of cs){const di=CM[c.name.toUpperCase()];if(di!=null&&!ch[di])ch[di]={lv:c.lv,notes:mapNotes(c.notes)}}
+    for(const c of cs){const di=CM[c.name.toUpperCase()];if(di!=null&&!ch[di])ch[di]={lv:c.lv,notes:mapNotes(c.notes),lyrics:(c.lyrics||[]).map(x=>({t:x.t,text:x.text}))}}
     const jbase=s=>s.split('/').pop().replace(/\.[^.]+$/,'').toLowerCase();
     const imgs=names.filter(n=>/\.(png|jpe?g|webp|gif)$/i.test(n)&&!z.files[n].dir);
     const jn=imgs.find(n=>/jacket|jk|cover/i.test(n))||imgs.find(n=>jbase(n)===jbase(tn))||imgs[0];
@@ -508,6 +510,7 @@ function startGame(){
      first:0,flash:Array(7).fill(0),parts:[],rings:[],judges:[],shake:0,pop:0,fever:0,
      wsum:0,combo:0,max:0,C:{P:0,R:0,W:0,D:0,K:0,L:0,M:0},total:notes.length+notes.reduce((a,n)=>a+(n.end?Math.floor((n.end-n.t)/.1):0),0),rolls:notes.filter(n=>n.end),base,end:SS.buf?base+SS.buf.duration+1:Math.max(base+LEN*spb+1,base+notes.reduce((m,n)=>Math.max(m,n.end||n.t),0)+2),raf:0,auto:cur==='DBG'};
 G.mg=ac.createGain();G.mg.gain.value=musicVol;G.mg.connect(G.master);
+  G.lyrics=SS.ch&&SS.ch[selD]&&SS.ch[selD].lyrics?SS.ch[selD].lyrics.map(x=>({t:base+x.t,text:x.text})):null;
   if(SS.buf){const src=ac.createBufferSource();src.buffer=SS.buf;src.connect(G.mg);src.start(G.t0+base)}
   else schedMusic(SS,G.t0+base-LEAD,spb);
   for(let k=7;k>=0;k--)playBuf(SCB,G.t0+base-k*spb,k?.8:1);
@@ -606,7 +609,16 @@ function update(){
   G.pop*=.85;G.fever*=.92;
 }
 let hudCache='';
+let lyLast='';
+function updLyric(){
+  if(!G||!G.lyrics)return;
+  const c=clock();let cur=null;
+  for(const l of G.lyrics){if(l.t<=c)cur=l;else break}
+  const txt=cur&&c-cur.t<8?cur.text:'';
+  if(txt!==lyLast){lyLast=txt;$('lyric').textContent=txt}
+}
 function updHud(){
+  updLyric();
   const sc=String(Math.floor(G.wsum/G.total*1e6)).padStart(7,'0');
   const v=[G.si,G.di,G.C.P,G.C.R,G.C.W,G.C.D,G.C.K,G.C.L,G.C.M,G.max,sc,cur].join();
   if(v===hudCache)return;hudCache=v;
