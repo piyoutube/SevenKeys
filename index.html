@@ -683,7 +683,6 @@ function draw(){
   cx.strokeStyle='rgba(255,230,120,.55)';cx.lineWidth=1;cx.beginPath();
   for(let b=0;b<=7;b++){cx.moveTo(BX(b,1),YP(1));cx.lineTo(BX(b,0),JY)}
   cx.moveTo(BX(0,1),YP(1));cx.lineTo(BX(7,1),YP(1));cx.stroke();
-  cx.strokeStyle='rgba(200,80,255,.9)';cx.lineWidth=5;cx.shadowColor='#c8f';cx.shadowBlur=18;cx.beginPath();cx.moveTo(CX,YP(1));cx.lineTo(CX,JY);cx.stroke();cx.shadowBlur=0;
   // judge line + receptors
   cx.shadowColor=`rgb(${rgb})`;cx.shadowBlur=24;
   cx.fillStyle='#ffd34d';cx.fillRect(LX0-6,JY-3,7*LW+12,6);
