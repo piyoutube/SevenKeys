@@ -61,16 +61,34 @@ button.primary:active{transform:scale(.98)}
 .rs{font-family:monospace;font-size:16px;line-height:1.9}
 #stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:#000}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hud{position:absolute;inset:0;pointer-events:none;font-family:'DFSoGei',sans-serif}
-#hud .hp,#hud .hc,#hud .ht{position:absolute;top:0;background:linear-gradient(#fff8c0,#ffe14d);color:#222;border:2px solid #333;font-size:12px;box-sizing:border-box}
-#hud .hp{left:0;width:16%;height:9%;padding:6px 10px;font-weight:800;font-size:14px}
-#hud .hc{left:19%;width:62%;height:9%;padding:4px 8px;font-weight:700}
-#hud .ht{right:0;width:24%;height:17%;padding:6px 10px;background:#fff}
-#lyric{position:absolute;top:10%;left:0;right:0;text-align:center;font-family:'DFSoGei',sans-serif;font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 10px #000,0 0 4px #000;min-height:1.4em;pointer-events:none}
-#hud i{font-style:normal;font-family:'DFSoGei',sans-serif;margin:0 10px 0 3px;color:#c00}
-#hud #hT{font-family:'DFSoGei',sans-serif;display:block;font-size:20px;font-weight:900}
-#hud #hA{display:block;font-size:11px}
-#hud #hD{display:block;font-size:11px;font-style:normal;color:#900}
+#hud{position:absolute;inset:0;pointer-events:none;font-family:'DFSoGei',sans-serif;color:#111}
+#hud .hp{position:absolute;left:0;top:0;width:29%;height:16.5%;background:linear-gradient(#fff,#d9d9d9);border:2px solid #222;box-sizing:border-box;overflow:hidden}
+#hud .hp .team{height:18%;background:#222;color:#fff;font-size:clamp(7px,1.15vw,15px);font-weight:800;padding:2px 6px;white-space:nowrap}
+#hud .hp .team b{background:#888;padding:0 5px;margin-right:6px}
+#hud .hp .face{position:absolute;left:2%;top:22%;width:18%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff 0 34%,#111 35% 58%,#f5c542 59% 68%,#111 69%);border:2px solid #111;display:flex;align-items:center;justify-content:center;font-size:clamp(10px,2vw,26px)}
+#hud .hp .pname{position:absolute;left:23%;top:24%;right:2%;font-weight:900;font-size:clamp(10px,1.9vw,25px);white-space:nowrap;overflow:hidden}
+#hud .hp .pname small{display:block;font-size:clamp(7px,1.1vw,14px);letter-spacing:2px}
+#hud .hp .ticket{position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(90deg,#7b2ff7,#c026d3);color:#fff;text-align:center;font-weight:800;font-size:clamp(7px,1.05vw,14px);line-height:1.7}
+#hud .hc{position:absolute;left:29.5%;top:0;width:41%;height:16.5%;background:linear-gradient(#fff176,#ffd600);border:2px solid #222;box-sizing:border-box;padding:.6% 1.2%;overflow:hidden}
+#hud .hc .counts{display:flex;justify-content:space-between;font-weight:900;font-size:clamp(6px,1.05vw,14px);white-space:nowrap}
+#hud .hc .counts i{font-style:normal;margin-left:4px}
+#hud .hc .counts .jc{color:#b8860b}#hud .hc .counts .ju{color:#e65100}#hud .hc .counts .at{color:#2e7d32}#hud .hc .counts .mi{color:#c62828}
+#hud .hc .score{display:flex;justify-content:space-around;font-weight:900;font-size:clamp(9px,1.7vw,22px);margin-top:1%}
+#hud .hc .gauge{height:22%;background:#222;border:2px solid #555;margin-top:1%;position:relative;overflow:hidden}
+#hud .hc .gauge i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#00e5ff,#76ff03,#ffea00)}
+#hud .hc .segs{display:flex;gap:3px;margin-top:3px}
+#hud .hc .segs span{flex:1;height:clamp(4px,.8vw,10px);background:#9e9e9e;transform:skewX(-24deg)}
+#hud .hc .segs span.on{background:#212121}
+#hud .ht{position:absolute;right:0;top:0;width:29%;height:16.5%;background:#fff;border:2px solid #222;box-sizing:border-box;overflow:hidden}
+#hud .ht .meta{height:18%;background:#111;color:#fff;display:flex;justify-content:space-between;padding:2px 8px;font-size:clamp(6px,1vw,13px);font-weight:700}
+#hud .ht .jkthumb{position:absolute;left:2%;top:23%;width:20%;aspect-ratio:1;background:#111 center/cover;border:1px solid #333;color:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(6px,.9vw,12px);text-align:center;overflow:hidden}
+#hud .ht .track{position:absolute;left:24%;top:20%;right:19%;font-size:clamp(6px,1vw,13px);font-weight:800}
+#hud .ht .diff{position:absolute;left:24%;top:32%;right:19%;background:linear-gradient(90deg,#7b1fa2,#ab47bc);color:#fff;font-weight:900;font-size:clamp(12px,2.4vw,32px);line-height:1.15;padding:0 6px;white-space:nowrap;overflow:hidden}
+#hud .ht .level{position:absolute;right:1%;top:20%;width:16%;text-align:center;font-size:clamp(6px,.9vw,12px);font-weight:800}
+#hud .ht .level b{display:block;background:#263238;color:#fff;font-size:clamp(14px,2.6vw,34px);line-height:1.1}
+#hud .ht .song{position:absolute;left:24%;bottom:3%;right:2%;font-weight:900;font-size:clamp(8px,1.35vw,18px);white-space:nowrap;overflow:hidden}
+#hud .ht .song span{display:block;font-weight:600;font-size:clamp(6px,.95vw,12px);color:#444}
+#lyric{position:absolute;top:17.5%;left:0;right:0;text-align:center;font-family:'DFSoGei',sans-serif;font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 10px #000,0 0 4px #000;min-height:1.4em;pointer-events:none}
 #pause{position:absolute;inset:0;opacity:0;visibility:hidden;background:rgba(0,0,0,.92);z-index:10;transition:opacity .35s ease,visibility .35s}
 #pause.on{opacity:1;visibility:visible}
 #pause.on .panel{transform:translate(-50%,-50%) scale(1)}
@@ -108,7 +126,7 @@ button.primary:active{transform:scale(.98)}
     <button class="primary" id="pub" style="display:none;margin-top:8px;background:linear-gradient(90deg,#ff0,#f80)">譜面を公開</button>
     <button class="primary" id="imp" style="margin-top:8px;background:#222;color:#9ef">ZIP(TJA)を読込</button>
     <button class="primary" id="unpub" style="display:none;margin-top:8px;background:#400;color:#fbb">公開を削除</button>
-    <button class="primary" id="jk" style="margin-top:8px;background:#222;color:#9ef">ジャケット画像を設定</button>
+    <button class="primary" id="jk" style="margin-top:8px;background:#222;color:#9ef">ジャケット画像をアップロード</button>
     <div id="hi"></div>
     <p class="hint">↑↓ 曲選択 ／ ←→ 難易度<br>Enter / Space で開始 ／ Esc でログアウト</p>
   </div>
@@ -122,7 +140,7 @@ button.primary:active{transform:scale(.98)}
 <div id="settings" class="screen"><div class="panel"><div class="sub">設定</div><div class="srow">MUSIC VOLUME <input type="range" id="volR" min="0" max="100" value="70"> <span id="volV">70</span></div><div class="srow">OFFSET <input type="range" id="offR" min="-200" max="200" value="0"> <span id="offV">0ms</span></div><p class="hint">判定がずれる場合は調整してください。+にすると「早く」判定され、-にすると「遅く」判定されます。</p><button class="primary" id="setBack">戻る</button></div></div>
 <div id="game" class="screen">
   <div id="stage"><canvas id="cv" width="1200" height="675"></canvas><div id="hud"><div id="lyric"></div>
-<div class="hp" id="hp">PLAYER</div><div class="hc"><div><b>LUNATIC!</b><i id="hP">0</i><b>PERFECT</b><i id="hG">0</i><b>GOOD</b><i id="hO">0</i><b>OK</b><i id="hK">0</i><b>LATE</b><i id="hL">0</i><b>MISS</b><i id="hM">0</i></div><div><b>MAX COMBO</b><i id="hMax">0</i><b>SCORE</b><i id="hS">0000000</i></div></div><div class="ht"><small id="hTr">TRACK</small><b id="hT"></b><span id="hA"></span><em id="hD"></em></div></div></div>
+<div class="hp"><div class="team"><b>TEAM</b><span id="hTeam">ようこそゲストさん</span></div><div class="face">🐧</div><div class="pname"><span id="hp">PLAYER</span><small>Lv.**　RATING ○○○○○</small></div><div class="ticket" id="hTicket">MASTERプレイチケット</div></div><div class="hc"><div class="counts"><span class="jc">JUSTICE CRITICAL:<i id="hP">0</i></span><span class="ju">JUSTICE:<i id="hG">0</i></span><span class="at">ATTACK:<i id="hAt">0</i></span><span class="mi">MISS:<i id="hM">0</i></span></div><div class="score"><span>MAX COMBO: <i id="hMax">0</i></span><span>SCORE: <i id="hS">0</i></span></div><div class="gauge"><i id="hGauge"></i></div><div class="segs" id="hSegs"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="ht"><div class="meta"><span id="hSpeed">スピード設定：9.00</span><span>ミラー設定：OFF</span></div><div class="jkthumb" id="hJacket">NO JACKET</div><div class="track" id="hTr">TRACK 1</div><div class="diff" id="hD">MASTER</div><div class="level">LEVEL<b id="hLv">14</b></div><div class="song"><span id="hT"></span><span id="hA"></span></div></div></div></div>
 </div>
 
 <div id="pause"><div class="panel"><div class="sub">PAUSE</div><button class="primary" id="pRes">再開</button><button class="primary" id="pRet">最初から</button><button class="primary" id="pQuit">選曲画面に戻る</button></div></div>
@@ -164,6 +182,10 @@ let users=load(),cur=null,mode='reg',selS=0,selD=0,ac=null,NB=null,G=null;
 function load(){try{return JSON.parse(localStorage.getItem('nb_users'))||{}}catch(e){return {}}}
 function save(){try{localStorage.setItem('nb_users',JSON.stringify(users))}catch(e){}}
 function hash(s){let h=5381;for(const ch of s)h=(Math.imul(h,33)^ch.charCodeAt(0))>>>0;return h.toString(36)}
+function jkKey(s){return 'nb_jacket_'+hash(s.t+'|'+s.a)}
+function jkLoad(s){if(!s||s.jacket)return;try{const v=localStorage.getItem(jkKey(s));if(v)s.jacket=v}catch(e){}}
+function jkSave(s,v){s.jacket=v;try{localStorage.setItem(jkKey(s),v)}catch(e){}}
+async function jkDataURL(f){const bmp=await createImageBitmap(f);const sc=Math.min(1,512/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
@@ -228,7 +250,7 @@ async function publishChart(){
     if(!db){st.textContent='配信機能を利用できません';return}
     const s=SONGS[selS],d=DIFFS[selD];
     let aud=s.aud||null;if(s.mp3b64&&!s.audUp){try{await db.doc('audio/'+hash(s.t+'|'+s.a)).set({d:s.mp3b64});aud=hash(s.t+'|'+s.a);s.audUp=1;s.aud=aud}catch(ae){}}
-    await db.doc(`charts/${s.seed||hash(s.t+'|'+s.a)}-${selD}`).set({title:s.t,artist:s.a,bpm:s.bpm,c:s.c,diff:d.n,level:d.lv,by:cur,at:Date.now(),st:4,aud:aud,base:chartFor(selS,selD).base,n:chartFor(selS,selD).flat});
+    await db.doc(`charts/${s.seed||hash(s.t+'|'+s.a)}-${selD}`).set({title:s.t,artist:s.a,bpm:s.bpm,c:s.c,diff:d.n,level:d.lv,by:cur,at:Date.now(),st:4,aud:aud,jacket:(s.jacket&&s.jacket.startsWith('data:'))?s.jacket:null,base:chartFor(selS,selD).base,n:chartFor(selS,selD).flat});
     st.textContent='公開しました: '+s.t+' ['+d.n+']';
   }catch(e){st.textContent='公開に失敗しました（権限を確認してください）'}
 }
@@ -259,7 +281,7 @@ $('list').addEventListener('pointerup',e=>{
 });
 function renderSel(){
   if(!SONGS.length){$('thumb').style.background='#111';$('thumbT').textContent='';$('artist').textContent='';$('stitle').textContent='';$('diffs').innerHTML='';$('hi').textContent='ZIP(TJA)を読み込んでください';return}
-  const s=SONGS[selS];
+  const s=SONGS[selS];jkLoad(s);
   $('thumb').style.background=s.jacket?`url(${s.jacket}) center/cover`:`linear-gradient(135deg,rgb(${s.c}),#0a0a14)`;
   $('thumbT').textContent=s.jacket?'':s.t.slice(0,2).toUpperCase();
   
@@ -443,17 +465,17 @@ async function importZip(f){
     const jbase=s=>s.split('/').pop().replace(/\.[^.]+$/,'').toLowerCase();
     const imgs=names.filter(n=>/\.(png|jpe?g|webp|gif)$/i.test(n)&&!z.files[n].dir);
     const jn=imgs.find(n=>/jacket|jk|cover/i.test(n))||imgs.find(n=>jbase(n)===jbase(tn))||imgs[0];
-    const jacket=jn?URL.createObjectURL(await z.file(jn).async('blob')):null;
+    let jacket=null;if(jn){try{jacket=await jkDataURL(await z.file(jn).async('blob'))}catch(je){jacket=URL.createObjectURL(await z.file(jn).async('blob'))}}
     const song={t:p.title||f.name.replace(/\.zip$/i,''),a:p.artist||'IMPORTED',bpm:p.bpm,c:'0,255,200',buf,base,ch,jacket};
     if(buf){try{song.mp3b64=await blobB64(encodeMp3(buf))}catch(me){}}
     SONGS.splice(SONGS.length-1,0,song);rebuildList();
-    selS=SONGS.length-2;selD=Math.max(0,ch.findIndex(x=>x));renderSel();
+    if(jacket&&jacket.startsWith('data:'))jkSave(song,jacket);selS=SONGS.length-2;selD=Math.max(0,ch.findIndex(x=>x));renderSel();
     st.textContent='読込完了: '+song.t+(buf?'':'（音源を再生できないため合成音で再生します）');
   }catch(e){st.textContent='譜面を読み込めませんでした（TJA入りのzipか確認してください）'}
 }
 $('imp').onclick=()=>$('zipIn').click();
 $('jk').onclick=()=>$('jkIn').click();
-$('jkIn').onchange=e=>{const f=e.target.files[0];if(f&&SONGS[selS]){SONGS[selS].jacket=URL.createObjectURL(f);renderSel()}e.target.value=''};
+$('jkIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!SONGS[selS])return;const s=SONGS[selS];try{const v=await jkDataURL(f);jkSave(s,v);renderSel();$('hi').textContent='ジャケット画像をアップしました（保存済み）'}catch(err){s.jacket=URL.createObjectURL(f);renderSel();$('hi').textContent='ジャケット画像を設定しました'}};
 $('zipIn').onchange=e=>{importZip(e.target.files[0]);e.target.value=''};
 
 let pubOn=false;
@@ -477,7 +499,7 @@ function fromDocs(snap){
     const di=DIFFS.findIndex(q=>q.n===v.diff);
     if(di<0)continue;
     const key=v.title+'|'+v.artist;
-    const s=map[key]||(map[key]={t:v.title,a:v.artist||'',bpm:v.bpm,c:v.c||'0,255,200',base:v.base,ch:[null,null,null,null,null],pub:true,aud:v.aud||null});
+    const s=map[key]||(map[key]={t:v.title,a:v.artist||'',bpm:v.bpm,c:v.c||'0,255,200',base:v.base,ch:[null,null,null,null,null],pub:true,aud:v.aud||null,jacket:v.jacket||null});
     const notes=[];const st=v.st||3;for(let i=0;i<v.n.length;i+=st)notes.push({t:v.n[i],lane:v.n[i+1],end:v.n[i+2]||0,lane2:st>3&&v.n[i+3]>=0?v.n[i+3]:undefined});
     s.ch[di]={lv:v.level,notes,id:d.id};
   }
@@ -622,10 +644,14 @@ function updHud(){
   const sc=String(Math.floor(G.wsum/G.total*1e6)).padStart(7,'0');
   const v=[G.si,G.di,G.C.P,G.C.R,G.C.W,G.C.D,G.C.K,G.C.L,G.C.M,G.max,sc,cur].join();
   if(v===hudCache)return;hudCache=v;
-  $('hp').textContent=(cur||'PLAYER')+(G.auto?' [AUTO]':'');
-  $('hP').textContent=G.C.P;$('hG').textContent=G.C.R+G.C.W;$('hO').textContent=G.C.D;$('hK').textContent=G.C.K;$('hL').textContent=G.C.L;$('hM').textContent=G.C.M;
-  $('hMax').textContent=G.max;$('hS').textContent=sc;
-  $('hTr').textContent='TRACK '+(G.si+1);$('hT').textContent=G.s.t;$('hA').textContent=G.s.a;$('hD').textContent=G.d.n+' ★'+G.d.lv;
+  $('hp').textContent='ようこそ'+(cur||'ゲスト')+'さん'+(G.auto?' [AUTO]':'');
+  $('hTeam').textContent='ようこそ'+(cur||'ゲスト')+'さん';
+  $('hP').textContent=G.C.P;$('hG').textContent=G.C.R+G.C.W;$('hAt').textContent=G.C.D+G.C.K+G.C.L;$('hM').textContent=G.C.M;
+  $('hMax').textContent=G.max;$('hS').textContent=String(+sc);
+  const ratio=G.total?G.wsum/G.total:0;$('hGauge').style.width=(ratio*100)+'%';
+  [...$('hSegs').children].forEach((el,i)=>el.classList.toggle('on',ratio>=(i+1)/10));
+  jkLoad(G.s);const hj=$('hJacket');if(G.s.jacket){hj.style.backgroundImage=`url(${G.s.jacket})`;hj.textContent=''}else{hj.style.backgroundImage='';hj.textContent='NO JACKET'}
+  $('hTr').textContent='TRACK '+(G.si+1);$('hT').textContent=G.s.t;$('hA').textContent=G.s.a;$('hD').textContent=G.d.n;$('hLv').textContent=G.d.lv;$('hTicket').textContent=G.d.n+'プレイチケット';
 }
 function draw(){
   const cx=cv.getContext('2d'),c=clock(),rgb=G.s.c;
