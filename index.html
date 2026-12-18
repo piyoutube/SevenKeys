@@ -84,7 +84,7 @@ button.primary:active{transform:scale(.98)}
 #hud .hc.clear .score::before,#hud .hc.clear .score::after{background:radial-gradient(circle,#fff8e1 0 12%,#ffd600 13% 30%,#8a6d00 31% 58%,#ffe082 59% 72%,#5d4a00 73%);border-color:#ffd600;box-shadow:0 0 1.2cqw #ffd600,inset 0 0 .6cqw #000}
 #hud .hc .score .wave{position:absolute;margin:0;top:150%;width:11%;aspect-ratio:1;border-radius:50%;border:.28cqw solid rgba(255,214,0,.9);box-shadow:0 0 .8cqw rgba(255,214,0,.8);opacity:0;pointer-events:none}
 #hud .hc .score .wl{left:calc(-14.5% + .25cqw - 1px)}
-#hud .hc .score .wr{right:-14.5%}
+#hud .hc .score .wr{right:calc(-14.5% + 2px)}
 #hud .hc.clear .score .wave{animation:spkwave 1.2s ease-out infinite}
 #hud .hc.clear .score .wave.d{animation-delay:.6s}
 @keyframes spkwave{0%{transform:translateY(-50%) scale(1);opacity:.9}100%{transform:translateY(-50%) scale(2.3);opacity:0}}
@@ -93,6 +93,7 @@ button.primary:active{transform:scale(.98)}
 @keyframes spkwaveL{0%{transform:translateY(-50%) scale(1);opacity:.42}100%{transform:translateY(-50%) scale(2.3);opacity:0}}
 #hud .hc .gauge{position:absolute;left:13%;right:13%;top:54%;height:22%;background:#1c1c1c;border:.15cqw solid #555;overflow:hidden}
 #hud .hc .gauge i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .25s ease-out;background:linear-gradient(90deg,#00e5ff,#76ff03,#ffea00)}
+#hud .hc.clear .gauge i{background:linear-gradient(90deg,#b8860b,#ffd600 45%,#fff3b0 75%,#ffd600);box-shadow:0 0 .8cqw rgba(255,214,0,.85)}
 #hud .hc .gauge i::after{content:'';position:absolute;right:0;top:0;bottom:0;width:.2cqw;background:#fff;opacity:calc(.55 + var(--glow,0)*.45);box-shadow:0 0 calc(.15cqw + var(--glow,0)*.9cqw) #fff,0 0 calc(var(--glow,0)*1.6cqw) #fff}
 #hud .hc .gauge::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - .09cqw),rgba(0,0,0,.6) calc(20% - .09cqw) 20%),repeating-linear-gradient(180deg,transparent 0 calc(20% - .09cqw),rgba(0,0,0,.25) calc(20% - .09cqw) 20%)}
 #hud .hc .segs{position:absolute;left:13%;right:13%;top:81%;display:flex;align-items:flex-end;gap:.35cqw}
@@ -284,7 +285,7 @@ async function publishChart(){
     if(!db){st.textContent='配信機能を利用できません';return}
     const s=SONGS[selS],d=DIFFS[selD];
     let aud=s.aud||null;if(s.mp3b64&&!s.audUp){try{await db.doc('audio/'+hash(s.t+'|'+s.a)).set({d:s.mp3b64});aud=hash(s.t+'|'+s.a);s.audUp=1;s.aud=aud}catch(ae){}}
-    await db.doc(`charts/${s.seed||hash(s.t+'|'+s.a)}-${selD}`).set({title:s.t,artist:s.a,bpm:s.bpm,c:s.c,diff:d.n,level:d.lv,by:cur,at:Date.now(),st:4,aud:aud,jacket:(s.jacket&&s.jacket.startsWith('data:'))?s.jacket:null,base:chartFor(selS,selD).base,n:chartFor(selS,selD).flat});
+    await db.doc(`charts/${s.seed||hash(s.t+'|'+s.a)}-${selD}`).set({title:s.t,artist:s.a,bpm:s.bpm,c:s.c,diff:d.n,level:d.lv,by:cur,at:Date.now(),st:4,aud:aud,jacket:(s.jacket&&s.jacket.startsWith('data:'))?s.jacket:null,base:chartFor(selS,selD).base,n:chartFor(selS,selD).flat,segs:chartFor(selS,selD).segs||[]});
     st.textContent='公開しました: '+s.t+' ['+d.n+']';
   }catch(e){st.textContent='公開に失敗しました（権限を確認してください）'}
 }
@@ -411,6 +412,8 @@ const held=Array(7).fill(false);let pl=-1;
 /* ---------- game ---------- */
 const laneX=l=>LX0+l*LW;
 const clock=()=>ac.currentTime-G.t0;
+function segF(x){const sg=G.segs;if(!sg||!sg.length)return x;let i=0;while(i+1<sg.length&&sg[i+1].t<=x)i++;return sg[i].acc+sg[i].m*(x-sg[i].t)}
+const scrollDist=(t,c)=>(segF(t)-segF(c))/FT;
 /* ---------- TJA zip import ---------- */
 function decodeTJA(u8){
   try{return new TextDecoder('utf-8',{fatal:true}).decode(u8).replace(/^\uFEFF/,'')}
@@ -419,11 +422,11 @@ function decodeTJA(u8){
 function parseTJA(text){
   const g={bpm:120,off:0,title:'',wave:'',courses:[]};
   let c=null,inC=false,toks=[],ci=0,inBr=false,skip=false;
-  const meas=(c,toks,n)=>{n=n||1;const B=4*c.mlen,t0=c.t;let bpm=c.bpm,lf=0,el=0;for(const tk of toks){const f=tk.i/n;el+=(f-lf)*B*60/bpm;lf=f;if(tk.bpm)bpm=tk.bpm;else if(tk.d!==undefined)el+=tk.d;else if(tk.lyric!==undefined)(c.lyrics=c.lyrics||[]).push({t:t0+el,text:tk.lyric});else if(tk.k>=1&&tk.k<=4)c.notes.push({t:t0+el,k:tk.k});else if(tk.k>=5&&tk.k<=7)c.open={t:t0+el};else if((tk.k===8||tk.k===9)&&c.open){c.notes.push({t:c.open.t,k:0,end:t0+el});c.open=null}}el+=(1-lf)*B*60/bpm;c.t=t0+el;c.bpm=bpm};
+  const meas=(c,toks,n)=>{n=n||1;const B=4*c.mlen,t0=c.t;let bpm=c.bpm,scr=c.scroll||1,lf=0,el=0;for(const tk of toks){const f=tk.i/n;el+=(f-lf)*B*60/bpm;lf=f;if(tk.bpm){bpm=tk.bpm;(c.segs=c.segs||[]).push({t:t0+el,bpm,scroll:scr})}else if(tk.scroll!==undefined){scr=tk.scroll;(c.segs=c.segs||[]).push({t:t0+el,bpm,scroll:scr})}else if(tk.d!==undefined)el+=tk.d;else if(tk.lyric!==undefined)(c.lyrics=c.lyrics||[]).push({t:t0+el,text:tk.lyric});else if(tk.k>=1&&tk.k<=4)c.notes.push({t:t0+el,k:tk.k});else if(tk.k>=5&&tk.k<=7)c.open={t:t0+el};else if((tk.k===8||tk.k===9)&&c.open){c.notes.push({t:c.open.t,k:0,end:t0+el});c.open=null}}el+=(1-lf)*B*60/bpm;c.t=t0+el;c.bpm=bpm;c.scroll=scr};
   for(const raw of text.split(/\r?\n/)){
     const L=raw.replace(/\/\/.*$/,'').trim();
     if(!L)continue;
-    if(L==='#START'){if(!c){c={name:'ONI',lv:0,bpm:g.bpm,off:g.off,notes:[]};g.courses.push(c)}c.t=-c.off;c.mlen=1;c.open=null;toks=[];ci=0;inC=true;continue}
+    if(L==='#START'){if(!c){c={name:'ONI',lv:0,bpm:g.bpm,off:g.off,notes:[]};g.courses.push(c)}c.t=-c.off;c.mlen=1;c.open=null;c.scroll=1;c.segs=[{t:-c.off,bpm:c.bpm,scroll:1}];toks=[];ci=0;inC=true;continue}
     if(L==='#END'){inC=false;continue}
     const m=L.match(/^([A-Za-z]+)\s*:\s*(.*)$/);
     if(!inC){
@@ -444,7 +447,7 @@ function parseTJA(text){
     if(inBr&&L==='#N'){skip=false;continue}
     if(inBr&&(L==='#E'||L==='#M')){skip=true;continue}
     if(skip)continue;
-    if(L[0]==='#'){const bm=L.match(/^#BPMCHANGE\s+([\d.]+)/i),mm=L.match(/^#MEASURE\s+(\d+)\/(\d+)/i);if(bm)toks.push({bpm:+bm[1],i:ci});if(mm)c.mlen=mm[1]/mm[2];const dl=L.match(/^#DELAY\s+([-\d.]+)/i);if(dl)toks.push({d:+dl[1],i:ci});const ly=L.match(/^#LYRIC\s*(.*)$/i);if(ly)toks.push({lyric:ly[1],i:ci});continue}
+    if(L[0]==='#'){const bm=L.match(/^#BPMCHANGE\s+([\d.]+)/i),mm=L.match(/^#MEASURE\s+(\d+)\/(\d+)/i);if(bm)toks.push({bpm:+bm[1],i:ci});if(mm)c.mlen=mm[1]/mm[2];const dl=L.match(/^#DELAY\s+([-\d.]+)/i);if(dl)toks.push({d:+dl[1],i:ci});const sm=L.match(/^#SCROLL\s+(-?[\d.]+)/i);if(sm)toks.push({scroll:+sm[1],i:ci});const ly=L.match(/^#LYRIC\s*(.*)$/i);if(ly)toks.push({lyric:ly[1],i:ci});continue}
     
     for(const ch of L){if(ch===','){meas(c,toks,ci);toks=[];ci=0}else if(ch>='0'&&ch<='9'){toks.push({k:+ch,i:ci});ci++}}
   }
@@ -500,7 +503,7 @@ async function importZip(f){
     const all=cs.flatMap(c=>c.notes.map(n=>n.t));
     const base=LEAD+Math.max(0,-Math.min(...all));
     const ch=[null,null,null,null,null];
-    for(const c of cs){const di=CM[c.name.toUpperCase()];if(di!=null&&!ch[di])ch[di]={lv:c.lv,notes:mapNotes(c.notes),lyrics:(c.lyrics||[]).map(x=>({t:x.t,text:x.text}))}}
+    for(const c of cs){const di=CM[c.name.toUpperCase()];if(di!=null&&!ch[di])ch[di]={lv:c.lv,notes:mapNotes(c.notes),lyrics:(c.lyrics||[]).map(x=>({t:x.t,text:x.text})),segs:c.segs||[]}}
     const jbase=s=>s.split('/').pop().replace(/\.[^.]+$/,'').toLowerCase();
     const imgs=names.filter(n=>/\.(png|jpe?g|webp|gif)$/i.test(n)&&!z.files[n].dir);
     const jn=imgs.find(n=>/jacket|jk|cover/i.test(n))||imgs.find(n=>jbase(n)===jbase(tn))||imgs[0];
@@ -520,7 +523,7 @@ $('zipIn').onchange=e=>{importZip(e.target.files[0]);e.target.value=''};
 let pubOn=false;
 function chartFor(si,di){
   const s=SONGS[si];
-  if(s.ch){const c=s.ch[di];return {base:s.base,flat:c?c.notes.flatMap(n=>[n.t,n.lane,n.end||0,n.lane2||-1]):[]}}
+  if(s.ch){const c=s.ch[di];return {base:s.base,flat:c?c.notes.flatMap(n=>[n.t,n.lane,n.end||0,n.lane2||-1]):[],segs:c?c.segs||[]:[]}}
   return {base:LEAD,flat:genChart(si,di,60/s.bpm).flatMap(n=>[n.t-LEAD,n.lane,0,-1])};
 }
 function rebuildList(){
@@ -540,7 +543,7 @@ function fromDocs(snap){
     const key=v.title+'|'+v.artist;
     const s=map[key]||(map[key]={t:v.title,a:v.artist||'',bpm:v.bpm,c:v.c||'0,255,200',base:v.base,ch:[null,null,null,null,null],pub:true,aud:v.aud||null,jacket:v.jacket||null});
     const notes=[];const st=v.st||3;for(let i=0;i<v.n.length;i+=st)notes.push({t:v.n[i],lane:v.n[i+1],end:v.n[i+2]||0,lane2:st>3&&v.n[i+3]>=0?v.n[i+3]:undefined});
-    s.ch[di]={lv:v.level,notes,id:d.id};
+    s.ch[di]={lv:v.level,notes,id:d.id,segs:Array.isArray(v.segs)?v.segs:[]};
   }
   for(const k in map)SONGS.splice(SONGS.length-1,0,map[k]);
   rebuildList();
@@ -572,6 +575,10 @@ function startGame(){
      wsum:0,combo:0,max:0,spk:0,C:{P:0,R:0,W:0,D:0,K:0,L:0,M:0},total:notes.length+notes.reduce((a,n)=>a+(n.end?Math.floor((n.end-n.t)/.1):0),0),rolls:notes.filter(n=>n.end),base,end:SS.buf?base+SS.buf.duration+1:Math.max(base+LEN*spb+1,base+notes.reduce((m,n)=>Math.max(m,n.end||n.t),0)+2),raf:0,auto:cur==='DBG'};
 G.mg=ac.createGain();G.mg.gain.value=musicVol;G.mg.connect(G.master);
   G.lyrics=SS.ch&&SS.ch[selD]&&SS.ch[selD].lyrics?SS.ch[selD].lyrics.map(x=>({t:base+x.t,text:x.text})):null;
+  {const sg=SS.ch&&SS.ch[selD]&&SS.ch[selD].segs?SS.ch[selD].segs:[];const b0=sg.length?sg[0].bpm||SS.bpm:SS.bpm;
+   G.segs=sg.map(x=>({t:base+x.t,m:(x.scroll==null?1:x.scroll)*(x.bpm||b0)/b0})).sort((a,b)=>a.t-b.t);
+   let acc=0;G.segs.forEach((x,i)=>{x.acc=acc;const nx=G.segs[i+1];if(nx)acc+=x.m*(nx.t-x.t)});
+   const minM=G.segs.reduce((a,x)=>Math.min(a,Math.abs(x.m)||1),1);G.maxDt=FT/Math.max(.05,minM)+1}
   if(SS.buf){const src=ac.createBufferSource();src.buffer=SS.buf;src.connect(G.mg);src.start(G.t0+base)}
   else schedMusic(SS,G.t0+base-LEAD,spb);
   for(let k=7;k>=0;k--)playBuf(SCB,G.t0+base-k*spb,k?.8:1);
@@ -664,9 +671,9 @@ function update(){
     if(!n.st){n.st=1;n.pend=0}
     if(!held[3]&&c<n.end-.05){n.st=3;register('M');judgeFx('M',3);continue}
     const lim=Math.min(c,n.end);
-    while(n.last+.1<=lim){n.last+=.1;if(held[3]){n.pend++;playHit();G.parts.push({x:(BX(3,0)+BX(4,0))/2,y:JY,vx:(Math.random()-.5)*3,vy:-2-Math.random()*3,l:1,d:.04,c:LC[3],s:3})}}
+    while(n.last+.1<=lim){n.last+=.1;if(held[3]){register('P');playHit();G.spk=1;G.parts.push({x:(BX(3,0)+BX(4,0))/2,y:JY,vx:(Math.random()-.5)*3,vy:-2-Math.random()*3,l:1,d:.04,c:LC[3],s:3})}}
   }
-  for(const n of G.rolls){if(n.st===1&&c>=n.end-.05){n.st=2;for(let i=0;i<n.pend;i++)register('P');n.pend=0}}
+  for(const n of G.rolls){if(n.st===1&&c>=n.end-.05)n.st=2}
   G.pop*=.85;G.fever*=.92;
 }
 let hudCache='';
@@ -725,7 +732,7 @@ function draw(){
   {const yf=SPEED<0?H:YP(1);for(let b=0;b<=7;b++){cx.moveTo(BX(b,1),yf);cx.lineTo(BX(b,0),JY)}cx.moveTo(BX(0,1),yf);cx.lineTo(BX(7,1),yf)}cx.stroke();
   // bar lines (very thin, every measure = 4 beats)
   cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;cx.beginPath();
-  {const beat=(c-G.base)/G.spb;const k0=Math.max(0,Math.floor(beat/4));for(let k=k0;k<k0+12;k++){const dt=G.base+k*4*G.spb-c;if(dt<0||dt>FT)continue;const pr=dt/FT,y=NY(pr);cx.moveTo(BX(0,pr),y);cx.lineTo(BX(7,pr),y)}}
+  {const beat=(c-G.base)/G.spb;const k0=Math.max(0,Math.floor(beat/4));for(let k=k0;k<k0+40;k++){const bt=G.base+k*4*G.spb;if(bt<c)continue;const pr=scrollDist(bt,c);if(pr>1)continue;const y=NY(pr);cx.moveTo(BX(0,pr),y);cx.lineTo(BX(7,pr),y)}}
   cx.stroke();
   // judge line + receptors
   cx.shadowColor=`rgb(${rgb})`;cx.shadowBlur=24;
@@ -742,9 +749,10 @@ function draw(){
   cx.shadowBlur=14;
   for(let j=i;j<N;j++){
     const n=G.notes[j],dt=n.t-c;
-    if(dt>FT)break;
+    if(dt>(G.maxDt||FT))break;
     if(n.j)continue;
-    const pr=Math.max(0,dt/FT),ya=NY(pr),col=n.lane2>=0?'255,211,77':'190,90,255';cx.globalAlpha=Math.min(1,(1.05-pr)*6);
+    const pr0=scrollDist(n.t,c);if(pr0>1.05)continue;
+    const pr=Math.max(0,pr0),ya=NY(pr),col=n.lane2>=0?'255,211,77':'190,90,255';cx.globalAlpha=Math.min(1,(1.05-pr)*6);
     const segs=n.lane2>=0?[n.lane,n.lane2]:[n.lane];
     for(const sl of segs){const xa=BX(sl,pr),xb=BX(sl+1,pr);
     cx.shadowColor=`rgb(${col})`;cx.fillStyle=`rgb(${col})`;
@@ -756,8 +764,8 @@ function draw(){
   // effects
   for(const n of G.rolls){
     if(n.j==='M'||n.st===3||c>n.end+.2)continue;
-    if(!n.j&&n.t-c>FT)continue;
-    const pe=Math.max(0,Math.min(1,(n.end-c)/FT)),ps=n.j?0:Math.max(0,Math.min(1,(n.t-c)/FT)),top=NY(pe),bot=NY(ps);
+    if(!n.j&&scrollDist(n.t,c)>1.05)continue;
+    const pe=Math.max(0,Math.min(1,scrollDist(n.end,c))),ps=n.j?0:Math.max(0,Math.min(1,scrollDist(n.t,c))),top=NY(pe),bot=NY(ps);
     const y1=Math.min(top,bot),y2=Math.max(top,bot);
     if(y2<-40||y1>H)continue;
     const lx=laneX(3)+10;
