@@ -62,7 +62,7 @@ button.primary:active{transform:scale(.98)}
 #stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:#000}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;inset:0;pointer-events:none;font-family:'DFSoGei',sans-serif;color:#111;container-type:size}
-#hud::before{content:'';position:absolute;left:0;right:0;top:0;height:18.6%;background:linear-gradient(#ff0092,#e6007e 70%,#c40068)}
+#hud::before{content:'';position:absolute;left:0;right:0;top:0;height:18.6%;background:linear-gradient(rgb(var(--dc,255,0,146)),color-mix(in srgb,rgb(var(--dc,255,0,146)) 82%,#000) 70%,color-mix(in srgb,rgb(var(--dc,255,0,146)) 62%,#000))}
 /* left: player plate */
 #hud .hp{position:absolute;left:2.4%;top:4.6%;width:27%;height:13%;background:linear-gradient(#2a2a2a,#0d0d0d);border:.45cqw solid #c9a227;border-radius:.7cqw;box-sizing:border-box;overflow:hidden;box-shadow:0 .3cqw .8cqw rgba(0,0,0,.55)}
 #hud .hp .team{margin:2.2% 4% 0;height:31%;background:linear-gradient(#fff,#c9c9c9);border:.18cqw solid #555;border-radius:.5cqw;color:#111;font-size:clamp(7px,1.35cqw,17px);font-weight:900;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
@@ -104,7 +104,7 @@ button.primary:active{transform:scale(.98)}
 #hud .hc .segs span:nth-child(7)::after{content:'CLEAR';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:skewX(28deg);color:#ffd600;font-size:clamp(6px,.85cqw,11px);font-weight:900;letter-spacing:.02em}
 #hud .hc .segs span:nth-child(7).on::after{color:#111}
 /* right: jacket + difficulty + level */
-#hud .ht{position:absolute;right:1%;top:4.6%;width:28.6%;height:13%;background:#0d0d0d;border:.45cqw solid #e6007e;border-radius:.4cqw;box-sizing:border-box;overflow:visible;box-shadow:0 .3cqw .8cqw rgba(0,0,0,.55)}
+#hud .ht{position:absolute;right:1%;top:4.6%;width:28.6%;height:13%;background:#0d0d0d;border:.45cqw solid rgb(var(--dc,230,0,126));border-radius:.4cqw;box-sizing:border-box;overflow:visible;box-shadow:0 .3cqw .8cqw rgba(0,0,0,.55)}
 #hud .ht .meta{position:absolute;left:42%;right:0;top:-37%;height:30%;background:#0a0a0a;border:.15cqw solid #444;color:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(6px,1.05cqw,13px);font-weight:800;white-space:nowrap;overflow:hidden}
 #hud .ht .meta span:last-child{display:none}
 #hud .ht .jkthumb{position:absolute;left:1.5%;top:4%;width:21%;height:92%;background:#111 center/cover;border:.15cqw solid #555;color:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(6px,.9cqw,12px);text-align:center;overflow:hidden}
@@ -285,7 +285,7 @@ async function publishChart(){
     if(!db){st.textContent='配信機能を利用できません';return}
     const s=SONGS[selS],d=DIFFS[selD];
     let aud=s.aud||null;if(s.mp3b64&&!s.audUp){try{await db.doc('audio/'+hash(s.t+'|'+s.a)).set({d:s.mp3b64});aud=hash(s.t+'|'+s.a);s.audUp=1;s.aud=aud}catch(ae){}}
-    await db.doc(`charts/${s.seed||hash(s.t+'|'+s.a)}-${selD}`).set({title:s.t,artist:s.a,bpm:s.bpm,c:s.c,diff:d.n,level:d.lv,by:cur,at:Date.now(),st:4,aud:aud,jacket:(s.jacket&&s.jacket.startsWith('data:'))?s.jacket:null,base:chartFor(selS,selD).base,n:chartFor(selS,selD).flat,segs:chartFor(selS,selD).segs||[]});
+    await db.doc(`charts/${s.seed||hash(s.t+'|'+s.a)}-${selD}`).set({title:s.t,artist:s.a,bpm:s.bpm,c:s.c,diff:d.n,level:d.lv,by:cur,at:Date.now(),st:4,aud:aud,jacket:(s.jacket&&s.jacket.startsWith('data:'))?s.jacket:null,base:chartFor(selS,selD).base,n:chartFor(selS,selD).flat,segs:chartFor(selS,selD).segs||[],bars:chartFor(selS,selD).bars||[]});
     st.textContent='公開しました: '+s.t+' ['+d.n+']';
   }catch(e){st.textContent='公開に失敗しました（権限を確認してください）'}
 }
@@ -422,11 +422,11 @@ function decodeTJA(u8){
 function parseTJA(text){
   const g={bpm:120,off:0,title:'',wave:'',courses:[]};
   let c=null,inC=false,toks=[],ci=0,inBr=false,skip=false;
-  const meas=(c,toks,n)=>{n=n||1;const B=4*c.mlen,t0=c.t;let bpm=c.bpm,scr=c.scroll||1,lf=0,el=0;for(const tk of toks){const f=tk.i/n;el+=(f-lf)*B*60/bpm;lf=f;if(tk.bpm){bpm=tk.bpm;(c.segs=c.segs||[]).push({t:t0+el,bpm,scroll:scr})}else if(tk.scroll!==undefined){scr=tk.scroll;(c.segs=c.segs||[]).push({t:t0+el,bpm,scroll:scr})}else if(tk.d!==undefined)el+=tk.d;else if(tk.lyric!==undefined)(c.lyrics=c.lyrics||[]).push({t:t0+el,text:tk.lyric});else if(tk.k>=1&&tk.k<=4)c.notes.push({t:t0+el,k:tk.k});else if(tk.k>=5&&tk.k<=7)c.open={t:t0+el};else if((tk.k===8||tk.k===9)&&c.open){c.notes.push({t:c.open.t,k:0,end:t0+el});c.open=null}}el+=(1-lf)*B*60/bpm;c.t=t0+el;c.bpm=bpm;c.scroll=scr};
+  const meas=(c,toks,n)=>{n=n||1;const B=4*c.mlen,t0=c.t;let bpm=c.bpm,scr=c.scroll||1,lf=0,el=0;for(const tk of toks){const f=tk.i/n;el+=(f-lf)*B*60/bpm;lf=f;if(tk.bpm){bpm=tk.bpm;(c.segs=c.segs||[]).push({t:t0+el,bpm,scroll:scr})}else if(tk.scroll!==undefined){scr=tk.scroll;(c.segs=c.segs||[]).push({t:t0+el,bpm,scroll:scr})}else if(tk.d!==undefined)el+=tk.d;else if(tk.lyric!==undefined)(c.lyrics=c.lyrics||[]).push({t:t0+el,text:tk.lyric});else if(tk.k>=1&&tk.k<=4)c.notes.push({t:t0+el,k:tk.k});else if(tk.k>=5&&tk.k<=7)c.open={t:t0+el};else if((tk.k===8||tk.k===9)&&c.open){c.notes.push({t:c.open.t,k:0,end:t0+el});c.open=null}}el+=(1-lf)*B*60/bpm;c.t=t0+el;c.bpm=bpm;c.scroll=scr;(c.bars=c.bars||[]).push(c.t)};
   for(const raw of text.split(/\r?\n/)){
     const L=raw.replace(/\/\/.*$/,'').trim();
     if(!L)continue;
-    if(L==='#START'){if(!c){c={name:'ONI',lv:0,bpm:g.bpm,off:g.off,notes:[]};g.courses.push(c)}c.t=-c.off;c.mlen=1;c.open=null;c.scroll=1;c.segs=[{t:-c.off,bpm:c.bpm,scroll:1}];toks=[];ci=0;inC=true;continue}
+    if(L==='#START'){if(!c){c={name:'ONI',lv:0,bpm:g.bpm,off:g.off,notes:[]};g.courses.push(c)}c.t=-c.off;c.mlen=1;c.open=null;c.scroll=1;c.segs=[{t:-c.off,bpm:c.bpm,scroll:1}];c.bars=[-c.off];toks=[];ci=0;inC=true;continue}
     if(L==='#END'){inC=false;continue}
     const m=L.match(/^([A-Za-z]+)\s*:\s*(.*)$/);
     if(!inC){
@@ -503,7 +503,7 @@ async function importZip(f){
     const all=cs.flatMap(c=>c.notes.map(n=>n.t));
     const base=LEAD+Math.max(0,-Math.min(...all));
     const ch=[null,null,null,null,null];
-    for(const c of cs){const di=CM[c.name.toUpperCase()];if(di!=null&&!ch[di])ch[di]={lv:c.lv,notes:mapNotes(c.notes),lyrics:(c.lyrics||[]).map(x=>({t:x.t,text:x.text})),segs:c.segs||[]}}
+    for(const c of cs){const di=CM[c.name.toUpperCase()];if(di!=null&&!ch[di])ch[di]={lv:c.lv,notes:mapNotes(c.notes),lyrics:(c.lyrics||[]).map(x=>({t:x.t,text:x.text})),segs:c.segs||[],bars:c.bars||[]}}
     const jbase=s=>s.split('/').pop().replace(/\.[^.]+$/,'').toLowerCase();
     const imgs=names.filter(n=>/\.(png|jpe?g|webp|gif)$/i.test(n)&&!z.files[n].dir);
     const jn=imgs.find(n=>/jacket|jk|cover/i.test(n))||imgs.find(n=>jbase(n)===jbase(tn))||imgs[0];
@@ -523,7 +523,7 @@ $('zipIn').onchange=e=>{importZip(e.target.files[0]);e.target.value=''};
 let pubOn=false;
 function chartFor(si,di){
   const s=SONGS[si];
-  if(s.ch){const c=s.ch[di];return {base:s.base,flat:c?c.notes.flatMap(n=>[n.t,n.lane,n.end||0,n.lane2||-1]):[],segs:c?c.segs||[]:[]}}
+  if(s.ch){const c=s.ch[di];return {base:s.base,flat:c?c.notes.flatMap(n=>[n.t,n.lane,n.end||0,n.lane2||-1]):[],segs:c?c.segs||[]:[],bars:c?c.bars||[]:[]}}
   return {base:LEAD,flat:genChart(si,di,60/s.bpm).flatMap(n=>[n.t-LEAD,n.lane,0,-1])};
 }
 function rebuildList(){
@@ -543,7 +543,7 @@ function fromDocs(snap){
     const key=v.title+'|'+v.artist;
     const s=map[key]||(map[key]={t:v.title,a:v.artist||'',bpm:v.bpm,c:v.c||'0,255,200',base:v.base,ch:[null,null,null,null,null],pub:true,aud:v.aud||null,jacket:v.jacket||null});
     const notes=[];const st=v.st||3;for(let i=0;i<v.n.length;i+=st)notes.push({t:v.n[i],lane:v.n[i+1],end:v.n[i+2]||0,lane2:st>3&&v.n[i+3]>=0?v.n[i+3]:undefined});
-    s.ch[di]={lv:v.level,notes,id:d.id,segs:Array.isArray(v.segs)?v.segs:[]};
+    s.ch[di]={lv:v.level,notes,id:d.id,segs:Array.isArray(v.segs)?v.segs:[],bars:Array.isArray(v.bars)?v.bars:[]};
   }
   for(const k in map)SONGS.splice(SONGS.length-1,0,map[k]);
   rebuildList();
@@ -578,6 +578,7 @@ G.mg=ac.createGain();G.mg.gain.value=musicVol;G.mg.connect(G.master);
   {const sg=SS.ch&&SS.ch[selD]&&SS.ch[selD].segs?SS.ch[selD].segs:[];const b0=sg.length?sg[0].bpm||SS.bpm:SS.bpm;
    G.segs=sg.map(x=>({t:base+x.t,m:(x.scroll==null?1:x.scroll)*(x.bpm||b0)/b0})).sort((a,b)=>a.t-b.t);
    let acc=0;G.segs.forEach((x,i)=>{x.acc=acc;const nx=G.segs[i+1];if(nx)acc+=x.m*(nx.t-x.t)});
+   G.bars=SS.ch&&SS.ch[selD]&&SS.ch[selD].bars?SS.ch[selD].bars.map(x=>base+x):null;
    const minM=G.segs.reduce((a,x)=>Math.min(a,Math.abs(x.m)||1),1);G.maxDt=FT/Math.max(.05,minM)+1}
   if(SS.buf){const src=ac.createBufferSource();src.buffer=SS.buf;src.connect(G.mg);src.start(G.t0+base)}
   else schedMusic(SS,G.t0+base-LEAD,spb);
@@ -697,7 +698,7 @@ function updHud(){
   const ratio=G.total?G.wsum/G.total:0;{const gw=ratio>=1?100:(ratio*10%1)*100,gi=$('hGauge');if(gw<parseFloat(gi.style.width||0)){gi.style.transition='none';gi.style.width=gw+'%';void gi.offsetWidth;gi.style.transition=''}else gi.style.width=gw+'%'}
   [...$('hSegs').querySelectorAll(':scope>span')].forEach((el,i)=>el.classList.toggle('on',ratio>=(i+1)/10));document.querySelector('#hud .hc').classList.toggle('clear',ratio>=.6);
   jkLoad(G.s);const hj=$('hJacket');if(G.s.jacket){hj.style.backgroundImage=`url(${G.s.jacket})`;hj.textContent=''}else{hj.style.backgroundImage='';hj.textContent='NO JACKET'}
-  $('hTr').textContent=(G.si+1)+(['st','nd','rd'][(G.si)%10]&&G.si<3?['st','nd','rd'][G.si]:'th')+' Track';$('hD').style.color=`rgb(${G.d.c})`;$('hLvBox').style.background=`rgb(${G.d.c})`;$('hT').textContent=G.s.t;$('hA').textContent=G.s.a;$('hD').textContent=G.d.n;$('hLv').textContent=G.d.lv;$('hTicket').textContent=G.d.n+'プレイチケット';$('hSpeed').textContent='スピード設定：'+SPEED.toFixed(2);
+  $('hTr').textContent=(G.si+1)+(['st','nd','rd'][(G.si)%10]&&G.si<3?['st','nd','rd'][G.si]:'th')+' Track';document.getElementById('hud').style.setProperty('--dc',G.d.c);$('hD').style.color=`rgb(${G.d.c})`;$('hLvBox').style.background=`rgb(${G.d.c})`;$('hT').textContent=G.s.t;$('hA').textContent=G.s.a;$('hD').textContent=G.d.n;$('hLv').textContent=G.d.lv;$('hTicket').textContent=G.d.n+'プレイチケット';$('hSpeed').textContent='スピード設定：'+SPEED.toFixed(2);
 }
 function draw(){
   const cx=cv.getContext('2d'),c=clock(),rgb=G.s.c;
@@ -732,7 +733,7 @@ function draw(){
   {const yf=SPEED<0?H:YP(1);for(let b=0;b<=7;b++){cx.moveTo(BX(b,1),yf);cx.lineTo(BX(b,0),JY)}cx.moveTo(BX(0,1),yf);cx.lineTo(BX(7,1),yf)}cx.stroke();
   // bar lines (very thin, every measure = 4 beats)
   cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;cx.beginPath();
-  {const beat=(c-G.base)/G.spb;const k0=Math.max(0,Math.floor(beat/4));for(let k=k0;k<k0+40;k++){const bt=G.base+k*4*G.spb;if(bt<c)continue;const pr=scrollDist(bt,c);if(pr>1)continue;const y=NY(pr);cx.moveTo(BX(0,pr),y);cx.lineTo(BX(7,pr),y)}}
+  {const bl=G.bars&&G.bars.length?G.bars:null;if(bl){for(const bt of bl){if(bt<c)continue;const pr=scrollDist(bt,c);if(pr>1)break;const y=NY(pr);cx.moveTo(BX(0,pr),y);cx.lineTo(BX(7,pr),y)}}else{const beat=(c-G.base)/G.spb;const k0=Math.max(0,Math.floor(beat/4));for(let k=k0;k<k0+40;k++){const bt=G.base+k*4*G.spb;if(bt<c)continue;const pr=scrollDist(bt,c);if(pr>1)continue;const y=NY(pr);cx.moveTo(BX(0,pr),y);cx.lineTo(BX(7,pr),y)}}}
   cx.stroke();
   // judge line + receptors
   cx.shadowColor=`rgb(${rgb})`;cx.shadowBlur=24;
