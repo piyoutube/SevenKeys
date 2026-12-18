@@ -81,14 +81,27 @@ button.primary:active{transform:scale(.98)}
 #hud .hc .score::before,#hud .hc .score::after{content:'';position:absolute;top:150%;transform:translateY(-50%) scale(var(--spk,1));width:11%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ddd 0 12%,#777 13% 30%,#222 31% 58%,#999 59% 72%,#111 73%);border:.22cqw solid #aaa;box-shadow:inset 0 0 .6cqw #000}
 #hud .hc .score::before{left:-14.5%}
 #hud .hc .score::after{right:-14.5%}
-#hud .hc .gauge{position:absolute;left:13%;right:13%;top:63%;height:13%;background:#1c1c1c;border:.15cqw solid #555;overflow:hidden}
-#hud .hc .gauge i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#00e5ff,#76ff03,#ffea00)}
-#hud .hc .segs{position:absolute;left:13%;right:13%;top:81%;display:flex;gap:.35cqw}
+#hud .hc.clear .score::before,#hud .hc.clear .score::after{background:radial-gradient(circle,#fff8e1 0 12%,#ffd600 13% 30%,#8a6d00 31% 58%,#ffe082 59% 72%,#5d4a00 73%);border-color:#ffd600;box-shadow:0 0 1.2cqw #ffd600,inset 0 0 .6cqw #000}
+#hud .hc .score .wave{position:absolute;margin:0;top:150%;width:11%;aspect-ratio:1;border-radius:50%;border:.28cqw solid rgba(255,214,0,.9);box-shadow:0 0 .8cqw rgba(255,214,0,.8);opacity:0;pointer-events:none}
+#hud .hc .score .wl{left:calc(-14.5% + .25cqw - 1px)}
+#hud .hc .score .wr{right:-14.5%}
+#hud .hc.clear .score .wave{animation:spkwave 1.2s ease-out infinite}
+#hud .hc.clear .score .wave.d{animation-delay:.6s}
+@keyframes spkwave{0%{transform:translateY(-50%) scale(1);opacity:.9}100%{transform:translateY(-50%) scale(2.3);opacity:0}}
+#hud .hc .score .wl{border-color:rgba(255,214,0,.48);box-shadow:0 0 .3cqw rgba(255,214,0,.35)}
+#hud .hc.clear .score .wl{animation-name:spkwaveL}
+@keyframes spkwaveL{0%{transform:translateY(-50%) scale(1);opacity:.42}100%{transform:translateY(-50%) scale(2.3);opacity:0}}
+#hud .hc .gauge{position:absolute;left:13%;right:13%;top:54%;height:22%;background:#1c1c1c;border:.15cqw solid #555;overflow:hidden}
+#hud .hc .gauge i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .25s ease-out;background:linear-gradient(90deg,#00e5ff,#76ff03,#ffea00)}
+#hud .hc .gauge i::after{content:'';position:absolute;right:0;top:0;bottom:0;width:.2cqw;background:#fff;opacity:calc(.55 + var(--glow,0)*.45);box-shadow:0 0 calc(.15cqw + var(--glow,0)*.9cqw) #fff,0 0 calc(var(--glow,0)*1.6cqw) #fff}
+#hud .hc .gauge::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - .09cqw),rgba(0,0,0,.6) calc(20% - .09cqw) 20%),repeating-linear-gradient(180deg,transparent 0 calc(20% - .09cqw),rgba(0,0,0,.25) calc(20% - .09cqw) 20%)}
+#hud .hc .segs{position:absolute;left:13%;right:13%;top:81%;display:flex;align-items:flex-end;gap:.35cqw}
 #hud .hc .segs span{flex:1;height:clamp(4px,.95cqw,12px);background:#2b2b2b;border:.12cqw solid #777;transform:skewX(-28deg)}
+#hud .hc .segs span:nth-child(n+7){height:clamp(5px,1.3cqw,16px);border:.18cqw solid #ffd600;border-image:linear-gradient(90deg,#8a6d00,#ffd600 45%,#fff3a0 60%,#c99700) 1;background:linear-gradient(180deg,#3a3205,#171204)}
 #hud .hc .segs span.on{background:linear-gradient(#fff176,#ffd600);border-color:#ffe082}
-#hud .hc .segs .clearzone{position:absolute;left:60%;right:-.2cqw;top:50%;height:200%;transform:translateY(-50%) skewX(-28deg);border:.22cqw solid #ffd600;box-sizing:border-box;z-index:1;pointer-events:none}
-#hud .hc .segs .clearmark{position:absolute;left:60%;top:50%;transform:translate(-50%,-50%) skewX(-28deg);background:#111;border:.22cqw solid #ffd600;color:#ffd600;font-size:clamp(8px,1.1cqw,14px);font-weight:900;line-height:1.45;padding:0 .8em;z-index:2;box-shadow:0 0 .5cqw rgba(255,214,0,.65)}
-#hud .hc .segs .clearmark span{display:block;transform:skewX(28deg);letter-spacing:.08em}
+#hud .hc .segs span:nth-child(7){position:relative}
+#hud .hc .segs span:nth-child(7)::after{content:'CLEAR';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:skewX(28deg);color:#ffd600;font-size:clamp(6px,.85cqw,11px);font-weight:900;letter-spacing:.02em}
+#hud .hc .segs span:nth-child(7).on::after{color:#111}
 /* right: jacket + difficulty + level */
 #hud .ht{position:absolute;right:1%;top:4.6%;width:28.6%;height:13%;background:#0d0d0d;border:.45cqw solid #e6007e;border-radius:.4cqw;box-sizing:border-box;overflow:visible;box-shadow:0 .3cqw .8cqw rgba(0,0,0,.55)}
 #hud .ht .meta{position:absolute;left:42%;right:0;top:-37%;height:30%;background:#0a0a0a;border:.15cqw solid #444;color:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(6px,1.05cqw,13px);font-weight:800;white-space:nowrap;overflow:hidden}
@@ -155,7 +168,7 @@ button.primary:active{transform:scale(.98)}
 <div id="settings" class="screen"><div class="panel"><div class="sub">設定</div><div class="srow">MUSIC VOLUME <input type="range" id="volR" min="0" max="100" value="70"> <span id="volV">70</span></div><div class="srow">SCROLL SPEED <input type="range" id="spdR" min="-9" max="9" step="0.25" value="9"> <span id="spdV">9.00</span></div><div class="srow">OFFSET <input type="range" id="offR" min="-200" max="200" value="0"> <span id="offV">0ms</span></div><p class="hint">判定がずれる場合は調整してください。+にすると「早く」判定され、-にすると「遅く」判定されます。</p><button class="primary" id="setBack">戻る</button></div></div>
 <div id="game" class="screen">
   <div id="stage"><canvas id="cv" width="1200" height="675"></canvas><img class="antenna" alt=""><div id="hud"><div id="lyric"></div>
-<div class="hp"><div class="team"><b>TEAM</b><span id="hTeam">ようこそゲストさん</span></div><div class="pname"><span id="hp">PLAYER</span><small>Lv.**　RATING ○○○○○</small></div><div class="ticket" id="hTicket">MASTERプレイチケット</div></div><div class="hc"><div class="counts"><span class="jc">JUSTICE CRITICAL:<i id="hP">0</i></span><span class="ju">JUSTICE:<i id="hG">0</i></span><span class="at">ATTACK:<i id="hAt">0</i></span><span class="mi">MISS:<i id="hM">0</i></span></div><div class="score"><span>MAX COMBO: <i id="hMax">0</i></span><span>SCORE: <i id="hS">0</i></span></div><div class="gauge"><i id="hGauge"></i></div><div class="segs" id="hSegs"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><i class="clearzone"></i><b class="clearmark"><span>CLEAR</span></b></div></div><div class="ht"><div class="meta"><span id="hSpeed">スピード設定：9.00</span><span>ミラー設定：OFF</span></div><div class="jkthumb" id="hJacket">NO JACKET</div><div class="track" id="hTr">TRACK 1</div><div class="diff" id="hD">MASTER</div><div class="level" id="hLvBox">LEVEL<b id="hLv">14</b></div><div class="song"><span id="hT"></span><span id="hA"></span></div></div></div></div>
+<div class="hp"><div class="team"><b>TEAM</b><span id="hTeam">ようこそゲストさん</span></div><div class="pname"><span id="hp">PLAYER</span><small>Lv.**　RATING ○○○○○</small></div><div class="ticket" id="hTicket">MASTERプレイチケット</div></div><div class="hc"><div class="counts"><span class="jc">JUSTICE CRITICAL:<i id="hP">0</i></span><span class="ju">JUSTICE:<i id="hG">0</i></span><span class="at">ATTACK:<i id="hAt">0</i></span><span class="mi">MISS:<i id="hM">0</i></span></div><div class="score"><i class="wave wl"></i><i class="wave wl d"></i><i class="wave wr"></i><i class="wave wr d"></i><span>MAX COMBO: <i id="hMax">0</i></span><span>SCORE: <i id="hS">0</i></span></div><div class="gauge"><i id="hGauge"></i></div><div class="segs" id="hSegs"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="ht"><div class="meta"><span id="hSpeed">スピード設定：9.00</span><span>ミラー設定：OFF</span></div><div class="jkthumb" id="hJacket">NO JACKET</div><div class="track" id="hTr">TRACK 1</div><div class="diff" id="hD">MASTER</div><div class="level" id="hLvBox">LEVEL<b id="hLv">14</b></div><div class="song"><span id="hT"></span><span id="hA"></span></div></div></div></div>
 </div>
 
 <div id="pause"><div class="panel"><div class="sub">PAUSE</div><button class="primary" id="pRes">再開</button><button class="primary" id="pRet">最初から</button><button class="primary" id="pQuit">選曲画面に戻る</button></div></div>
@@ -674,8 +687,8 @@ function updHud(){
   $('hTeam').textContent='ようこそ'+(cur||'ゲスト')+'さん';
   $('hP').textContent=G.C.P;$('hG').textContent=G.C.R+G.C.W;$('hAt').textContent=G.C.D+G.C.K+G.C.L;$('hM').textContent=G.C.M;
   $('hMax').textContent=G.max;$('hS').textContent=String(+sc);
-  const ratio=G.total?G.wsum/G.total:0;$('hGauge').style.width=(ratio*100)+'%';
-  [...$('hSegs').querySelectorAll(':scope>span')].forEach((el,i)=>el.classList.toggle('on',ratio>=(i+1)/10));
+  const ratio=G.total?G.wsum/G.total:0;{const gw=ratio>=1?100:(ratio*10%1)*100,gi=$('hGauge');if(gw<parseFloat(gi.style.width||0)){gi.style.transition='none';gi.style.width=gw+'%';void gi.offsetWidth;gi.style.transition=''}else gi.style.width=gw+'%'}
+  [...$('hSegs').querySelectorAll(':scope>span')].forEach((el,i)=>el.classList.toggle('on',ratio>=(i+1)/10));document.querySelector('#hud .hc').classList.toggle('clear',ratio>=.6);
   jkLoad(G.s);const hj=$('hJacket');if(G.s.jacket){hj.style.backgroundImage=`url(${G.s.jacket})`;hj.textContent=''}else{hj.style.backgroundImage='';hj.textContent='NO JACKET'}
   $('hTr').textContent=(G.si+1)+(['st','nd','rd'][(G.si)%10]&&G.si<3?['st','nd','rd'][G.si]:'th')+' Track';$('hD').style.color=`rgb(${G.d.c})`;$('hLvBox').style.background=`rgb(${G.d.c})`;$('hT').textContent=G.s.t;$('hA').textContent=G.s.a;$('hD').textContent=G.d.n;$('hLv').textContent=G.d.lv;$('hTicket').textContent=G.d.n+'プレイチケット';$('hSpeed').textContent='スピード設定：'+SPEED.toFixed(2);
 }
@@ -685,7 +698,7 @@ function draw(){
   const bt=(c-G.base)/G.spb,bf=bt-Math.floor(bt),pu=Math.pow(1-bf,3);
   const sx=G.shake?(Math.random()-.5)*G.shake:0,sy=G.shake?(Math.random()-.5)*G.shake:0;
   G.shake*=.86;
-  if(G.spk>.01){G.spk*=.8;document.querySelector('#hud .hc').style.setProperty('--spk',(1+G.spk*.45).toFixed(3))}else if(G.spk){G.spk=0;document.querySelector('#hud .hc').style.setProperty('--spk',1)}
+  {if(G.spk>.01)G.spk*=.8;else G.spk=0;const bp2=G.spb?((c/G.spb)%1+1)%1:0;document.querySelector('#hud .hc').style.setProperty('--spk',(1+Math.pow(1-bp2,2)*.08+G.spk*.45).toFixed(3))}
   cx.setTransform(1,0,0,1,sx,sy);
   // background
   const bg=cx.createLinearGradient(0,0,0,H);
@@ -743,13 +756,14 @@ function draw(){
   // effects
   for(const n of G.rolls){
     if(n.j==='M'||n.st===3||c>n.end+.2)continue;
-    const pe=Math.min(1,(n.end-c)/FT),ps=n.j?0:Math.max(0,(n.t-c)/FT),top=NY(pe),bot=NY(ps);
+    if(!n.j&&n.t-c>FT)continue;
+    const pe=Math.max(0,Math.min(1,(n.end-c)/FT)),ps=n.j?0:Math.max(0,Math.min(1,(n.t-c)/FT)),top=NY(pe),bot=NY(ps);
     const y1=Math.min(top,bot),y2=Math.max(top,bot);
     if(y2<-40||y1>H)continue;
     const lx=laneX(3)+10;
     cx.fillStyle='rgba(255,211,77,.45)';cx.shadowColor='rgb(255,211,77)';cx.shadowBlur=12;
     cx.beginPath();cx.moveTo(BX(3,pe)+(BX(4,pe)-BX(3,pe))*.1,top);cx.lineTo(BX(3,pe)+(BX(4,pe)-BX(3,pe))*.9,top);cx.lineTo(BX(3,ps)+(BX(4,ps)-BX(3,ps))*.9,bot);cx.lineTo(BX(3,ps)+(BX(4,ps)-BX(3,ps))*.1,bot);cx.closePath();cx.fill();cx.shadowBlur=0;
-    if(top>-40&&top<H){cx.fillStyle='#ffd34d';cx.beginPath();cx.arc((BX(3,pe)+BX(4,pe))/2,top,9,0,7);cx.fill()}
+    if(top>-40&&top<H){cx.fillStyle='#ffd34d';cx.beginPath();cx.arc((BX(3,pe)+BX(4,pe))/2,top,Math.max(3,9*SC(pe)),0,7);cx.fill()}
   }
   cx.globalCompositeOperation='lighter';
   for(const p of G.parts){cx.fillStyle=`rgba(${p.c},${Math.max(p.l,0)})`;cx.fillRect(p.x,p.y,p.s,p.s)}
@@ -780,7 +794,7 @@ function draw(){
     else if(k<7){t='●';sz=40+30*(1-fr)}
     if(t){cx.save();cx.textAlign='center';cx.textBaseline='middle';cx.font=`900 ${sz}px 'DFSoGei',sans-serif`;cx.fillStyle='#fff';cx.shadowColor=`rgb(${rgb})`;cx.shadowBlur=30;cx.fillText(t,W/2,JY-300);cx.restore()}
   }
-  updHud();
+  updHud();{const bp=G.spb?((c/G.spb)%1+1)%1:0;document.querySelector('#hud .hc .gauge').style.setProperty('--glow',Math.pow(1-bp,2).toFixed(3))}
   // HUD
   cx.fillStyle=`rgb(${rgb})`;cx.fillRect(0,0,W*Math.min(Math.max(c,0)/G.end,1),4);
   cx.textAlign='left';cx.font='bold 13px monospace';cx.fillStyle='rgba(255,255,255,.85)';
