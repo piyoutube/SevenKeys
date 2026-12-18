@@ -388,9 +388,9 @@ function placeRows(){
   rows.forEach((r,i)=>{
     let d=((i-selS)%n+n)%n;if(d>n/2)d-=n;
     const a=Math.abs(d),snap=r._d!==undefined&&Math.abs(d-r._d)>1;r._d=d;if(snap)r.style.transition='none';
-    const rw=r.clientWidth,baseW=rw*.92,bw=Math.max(120,baseW+d*74*slope);
-    if(r.firstChild){r.firstChild.style.width=bw+'px';r.firstChild.style.marginLeft=(rw-bw)+'px'}
-    r.style.transform=`translate(0,${d*74}px)`;
+    const rw=r.clientWidth,baseW=rw*.92,extra=Math.ceil(3*74*slope)+2,bw=baseW+extra;
+    if(r.firstChild&&r._bw!==bw){r._bw=bw;r.firstChild.style.width=bw+'px';r.firstChild.style.marginLeft=(rw-baseW)+'px'}
+    r.style.transform=`translate3d(${-d*74*slope}px,${d*74}px,0)`;
     r.style.opacity=a>2?0:1-a*.3;
     if(snap){void r.offsetHeight;r.style.transition='';}
     r.style.zIndex=10-a;
