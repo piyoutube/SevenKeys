@@ -78,7 +78,7 @@ button.primary:active{transform:scale(.98)}
 #hud .hc .counts .jc{color:#ffd600}#hud .hc .counts .ju{color:#ff8a00}#hud .hc .counts .at{color:#35d461}#hud .hc .counts .mi{color:#ff3355}
 #hud .hc .score{position:absolute;left:13%;right:13%;top:29%;display:flex;justify-content:space-around;align-items:baseline;color:#fff;font-weight:900;font-size:clamp(8px,1.45cqw,19px);white-space:nowrap}
 #hud .hc .score i{font-style:normal;font-size:1.35em;margin-left:.4em}
-#hud .hc .score::before,#hud .hc .score::after{content:'';position:absolute;top:150%;transform:translateY(-50%);width:11%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ddd 0 12%,#777 13% 30%,#222 31% 58%,#999 59% 72%,#111 73%);border:.22cqw solid #aaa;box-shadow:inset 0 0 .6cqw #000}
+#hud .hc .score::before,#hud .hc .score::after{content:'';position:absolute;top:150%;transform:translateY(-50%) scale(var(--spk,1));width:11%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ddd 0 12%,#777 13% 30%,#222 31% 58%,#999 59% 72%,#111 73%);border:.22cqw solid #aaa;box-shadow:inset 0 0 .6cqw #000}
 #hud .hc .score::before{left:-14.5%}
 #hud .hc .score::after{right:-14.5%}
 #hud .hc .gauge{position:absolute;left:13%;right:13%;top:63%;height:13%;background:#1c1c1c;border:.15cqw solid #555;overflow:hidden}
@@ -545,7 +545,7 @@ function startGame(){
   const master=ac.createGain();master.gain.value=.7;master.connect(ac.destination);
   G={si:selS,di:selD,s:SONGS[selS],d:DIFFS[selD],spb,notes,master,t0:ac.currentTime+.1,
      first:0,flash:Array(7).fill(0),parts:[],rings:[],judges:[],shake:0,pop:0,fever:0,
-     wsum:0,combo:0,max:0,C:{P:0,R:0,W:0,D:0,K:0,L:0,M:0},total:notes.length+notes.reduce((a,n)=>a+(n.end?Math.floor((n.end-n.t)/.1):0),0),rolls:notes.filter(n=>n.end),base,end:SS.buf?base+SS.buf.duration+1:Math.max(base+LEN*spb+1,base+notes.reduce((m,n)=>Math.max(m,n.end||n.t),0)+2),raf:0,auto:cur==='DBG'};
+     wsum:0,combo:0,max:0,spk:0,C:{P:0,R:0,W:0,D:0,K:0,L:0,M:0},total:notes.length+notes.reduce((a,n)=>a+(n.end?Math.floor((n.end-n.t)/.1):0),0),rolls:notes.filter(n=>n.end),base,end:SS.buf?base+SS.buf.duration+1:Math.max(base+LEN*spb+1,base+notes.reduce((m,n)=>Math.max(m,n.end||n.t),0)+2),raf:0,auto:cur==='DBG'};
 G.mg=ac.createGain();G.mg.gain.value=musicVol;G.mg.connect(G.master);
   G.lyrics=SS.ch&&SS.ch[selD]&&SS.ch[selD].lyrics?SS.ch[selD].lyrics.map(x=>({t:base+x.t,text:x.text})):null;
   if(SS.buf){const src=ac.createBufferSource();src.buffer=SS.buf;src.connect(G.mg);src.start(G.t0+base)}
@@ -584,7 +584,7 @@ function register(k){
   }
 }
 function judgeFx(k,l){
-  if(k!=='M')playHit();
+  if(k!=='M'){playHit();G.spk=1}
   const x0=(BX(l,0)+BX(l+1,0))/2,cnt={P:28,R:28,W:20,D:14,K:8,L:4,M:10}[k];
   G.flash[l]=1;
   for(let i=0;i<cnt;i++){
@@ -674,6 +674,7 @@ function draw(){
   const bt=(c-G.base)/G.spb,bf=bt-Math.floor(bt),pu=Math.pow(1-bf,3);
   const sx=G.shake?(Math.random()-.5)*G.shake:0,sy=G.shake?(Math.random()-.5)*G.shake:0;
   G.shake*=.86;
+  if(G.spk>.01){G.spk*=.8;document.querySelector('#hud .hc').style.setProperty('--spk',(1+G.spk*.45).toFixed(3))}else if(G.spk){G.spk=0;document.querySelector('#hud .hc').style.setProperty('--spk',1)}
   cx.setTransform(1,0,0,1,sx,sy);
   // background
   const bg=cx.createLinearGradient(0,0,0,H);
