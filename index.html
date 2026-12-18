@@ -367,11 +367,12 @@ function genChart(si,di,spb){
 }
 
 let FT=Math.min(4.8,10.8/Math.max(.25,Math.abs(SPEED)));const VY=200,CX=W/2;
-const NY=p=>SPEED<0?JY+(H-JY)*(1-PS(p))/(1-PS(1)):VY+(JY-VY)*PS(p);
+const NY=p=>SPEED<0?JY+(H-JY)*(PS(1-Math.max(0,Math.min(1,p)))-PS(1))/(1-PS(1)):VY+(JY-VY)*PS(p);
 const PS=p=>1/(1+3*Math.max(0,p));
 const YP=p=>VY+(JY-VY)*PS(p);
-const BX=(b,p)=>CX+(LX0+b*LW-CX)*PS(p);
-function lanePath(l){const p=new Path2D();p.moveTo(BX(l,1),YP(1));p.lineTo(BX(l+1,1),YP(1));p.lineTo(BX(l+1,0),SPEED<0?H:JY);p.lineTo(BX(l,0),SPEED<0?H:JY);p.closePath();return p}
+const SC=p=>SPEED<0?PS(1-Math.max(0,Math.min(1,p))):PS(p);
+const BX=(b,p)=>CX+(LX0+b*LW-CX)*SC(p);
+function lanePath(l){const p=new Path2D(),yf=SPEED<0?H:YP(1);p.moveTo(BX(l,1),yf);p.lineTo(BX(l+1,1),yf);p.lineTo(BX(l+1,0),JY);p.lineTo(BX(l,0),JY);p.closePath();return p}
 const held=Array(7).fill(false);let pl=-1;
 /* ---------- game ---------- */
 const laneX=l=>LX0+l*LW;
@@ -574,7 +575,7 @@ function register(k){
 }
 function judgeFx(k,l){
   if(k!=='M')playHit();
-  const x0=laneX(l)+LW/2,cnt={P:28,R:28,W:20,D:14,K:8,L:4,M:10}[k];
+  const x0=(BX(l,0)+BX(l+1,0))/2,cnt={P:28,R:28,W:20,D:14,K:8,L:4,M:10}[k];
   G.flash[l]=1;
   for(let i=0;i<cnt;i++){
     const a=-Math.PI/2+(Math.random()-.5)*2.4,sp=2+Math.random()*6;
@@ -629,7 +630,7 @@ function update(){
     if(!n.st){n.st=1;n.pend=0}
     if(!held[3]&&c<n.end-.05){n.st=3;register('M');judgeFx('M',3);continue}
     const lim=Math.min(c,n.end);
-    while(n.last+.1<=lim){n.last+=.1;if(held[3]){n.pend++;playHit();G.parts.push({x:laneX(3)+LW/2,y:JY,vx:(Math.random()-.5)*3,vy:-2-Math.random()*3,l:1,d:.04,c:LC[3],s:3})}}
+    while(n.last+.1<=lim){n.last+=.1;if(held[3]){n.pend++;playHit();G.parts.push({x:(BX(3,0)+BX(4,0))/2,y:JY,vx:(Math.random()-.5)*3,vy:-2-Math.random()*3,l:1,d:.04,c:LC[3],s:3})}}
   }
   for(const n of G.rolls){if(n.st===1&&c>=n.end-.05){n.st=2;for(let i=0;i<n.pend;i++)register('P');n.pend=0}}
   G.pop*=.85;G.fever*=.92;
@@ -672,7 +673,7 @@ function draw(){
   rg.addColorStop(0,`rgba(${rgb},${.15+pu*.4})`);rg.addColorStop(1,'rgba(0,0,0,0)');
   cx.fillStyle=rg;cx.fillRect(-20,-20,W+40,H+40);
   cx.strokeStyle=`rgba(${rgb},.14)`;cx.lineWidth=1;cx.beginPath();
-  for(let p=.12-(c*.6)%.12;p<1;p+=.12){const y=YP(Math.max(0,p));cx.moveTo(0,y);cx.lineTo(W,y)}
+  for(let p=.12-(c*.6)%.12;p<1;p+=.12){const y=SPEED<0?NY(Math.max(0,p)):YP(Math.max(0,p));cx.moveTo(0,y);cx.lineTo(W,y)}
   cx.stroke();
   // lanes
   for(let l=0;l<7;l++){
@@ -686,19 +687,18 @@ function draw(){
     G.flash[l]*=.86;
   }
   cx.strokeStyle='rgba(255,230,120,.55)';cx.lineWidth=1;cx.beginPath();
-  for(let b=0;b<=7;b++){cx.moveTo(BX(b,1),YP(1));cx.lineTo(BX(b,0),JY)}
-  cx.moveTo(BX(0,1),YP(1));cx.lineTo(BX(7,1),YP(1));cx.stroke();
+  {const yf=SPEED<0?H:YP(1);for(let b=0;b<=7;b++){cx.moveTo(BX(b,1),yf);cx.lineTo(BX(b,0),JY)}cx.moveTo(BX(0,1),yf);cx.lineTo(BX(7,1),yf)}cx.stroke();
   // bar lines (very thin, every measure = 4 beats)
   cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;cx.beginPath();
   {const beat=(c-G.base)/G.spb;const k0=Math.max(0,Math.floor(beat/4));for(let k=k0;k<k0+12;k++){const dt=G.base+k*4*G.spb-c;if(dt<0||dt>FT)continue;const pr=dt/FT,y=NY(pr);cx.moveTo(BX(0,pr),y);cx.lineTo(BX(7,pr),y)}}
   cx.stroke();
   // judge line + receptors
   cx.shadowColor=`rgb(${rgb})`;cx.shadowBlur=24;
-  cx.fillStyle='#ffd34d';cx.fillRect(LX0-6,JY-3,7*LW+12,6);
+  cx.fillStyle='#ffd34d';cx.fillRect(BX(0,0)-6,JY-3,BX(7,0)-BX(0,0)+12,6);
   cx.shadowBlur=0;
   for(let l=0;l<7;l++){
     cx.strokeStyle=`rgba(${LC[l]},${.35+Math.max(G.flash[l],held[l]?1:0)*.65})`;cx.lineWidth=2;
-    cx.strokeRect(laneX(l)+4,JY-12,LW-8,24);
+    cx.strokeRect(BX(l,0)+2,JY-12,BX(l+1,0)-BX(l,0)-4,24);
   }
   // notes
   let i=G.first;const N=G.notes.length;
@@ -713,7 +713,7 @@ function draw(){
     const segs=n.lane2>=0?[n.lane,n.lane2]:[n.lane];
     for(const sl of segs){const xa=BX(sl,pr),xb=BX(sl+1,pr);
     cx.shadowColor=`rgb(${col})`;cx.fillStyle=`rgb(${col})`;
-    const nw=(xb-xa)*.86,nx=(xa+xb)/2-nw/2,nh=Math.max(3,(n.lane2>=0?26:14)*PS(pr));cx.beginPath();cx.roundRect?cx.roundRect(nx,ya-nh/2,nw,nh,4):cx.rect(nx,ya-nh/2,nw,nh);cx.fill();
+    const nw=(xb-xa)*.86,nx=(xa+xb)/2-nw/2,nh=Math.max(3,(n.lane2>=0?26:14)*SC(pr));cx.beginPath();cx.roundRect?cx.roundRect(nx,ya-nh/2,nw,nh,4):cx.rect(nx,ya-nh/2,nw,nh);cx.fill();
     cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(nx+nw*.1,ya-nh/2+1,nw*.8,Math.max(1,nh*.2));}
     cx.globalAlpha=1;
   }
@@ -722,8 +722,8 @@ function draw(){
   for(const n of G.rolls){
     if(n.j==='M'||n.st===3||c>n.end+.2)continue;
     const pe=Math.min(1,(n.end-c)/FT),ps=n.j?0:Math.max(0,(n.t-c)/FT),top=NY(pe),bot=NY(ps);
-    const y1=Math.max(top,-40),y2=Math.min(bot,H);
-    if(y2<=y1)continue;
+    const y1=Math.min(top,bot),y2=Math.max(top,bot);
+    if(y2<-40||y1>H)continue;
     const lx=laneX(3)+10;
     cx.fillStyle='rgba(255,211,77,.45)';cx.shadowColor='rgb(255,211,77)';cx.shadowBlur=12;
     cx.beginPath();cx.moveTo(BX(3,pe)+(BX(4,pe)-BX(3,pe))*.1,top);cx.lineTo(BX(3,pe)+(BX(4,pe)-BX(3,pe))*.9,top);cx.lineTo(BX(3,ps)+(BX(4,ps)-BX(3,ps))*.9,bot);cx.lineTo(BX(3,ps)+(BX(4,ps)-BX(3,ps))*.1,bot);cx.closePath();cx.fill();cx.shadowBlur=0;
@@ -744,11 +744,12 @@ function draw(){
   }
   // combo
   if(G.combo>=2){
-    const sc=1+G.pop*.4;
-    cx.save();cx.translate(W/2,JY-290);cx.scale(sc,sc);
-    cx.font=`900 56px 'DFSoGei',sans-serif`;cx.fillStyle='#fff';cx.shadowColor=`rgb(${rgb})`;cx.shadowBlur=20;
-    cx.fillText(G.combo,0,0);
-    cx.font=`bold 14px 'DFSoGei',sans-serif`;cx.shadowBlur=0;cx.fillStyle=`rgb(${rgb})`;cx.fillText('COMBO',0,22);
+    const sc=1+G.pop*.15;
+    cx.save();cx.translate(W/2,JY-24);cx.scale(sc,sc);cx.textAlign='center';
+    cx.font=`900 22px 'DFSoGei',sans-serif`;cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.75)';
+    cx.strokeText(G.combo+' COMBO',0,0);
+    cx.fillStyle='#fff';cx.shadowColor=`rgb(${rgb})`;cx.shadowBlur=10;
+    cx.fillText(G.combo+' COMBO',0,0);
     cx.restore();
   }
   {const k=(G.base-c)/G.spb,fr=k-Math.floor(k);let t=null,sz=0;
